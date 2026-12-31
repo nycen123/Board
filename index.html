@@ -1,0 +1,2336 @@
+<!DOCTYPE html>
+<html lang="de" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0d0d0f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Life Board" />
+  <link id="appFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3CradialGradient id='bg' cx='24%25' cy='18%25' r='90%25'%3E%3Cstop offset='0%25' stop-color='%2323180c'/%3E%3Cstop offset='55%25' stop-color='%230d0d0f'/%3E%3Cstop offset='100%25' stop-color='%23050507'/%3E%3C/radialGradient%3E%3CradialGradient id='glow' cx='50%25' cy='50%25' r='50%25'%3E%3Cstop offset='0%25' stop-color='%23f59e0b' stop-opacity='0.34'/%3E%3Cstop offset='100%25' stop-color='%23f59e0b' stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient id='copper' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23fde68a'/%3E%3Cstop offset='45%25' stop-color='%23f59e0b'/%3E%3Cstop offset='100%25' stop-color='%2392400e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23bg)'/%3E%3Crect x='6' y='6' width='168' height='168' rx='35' fill='none' stroke='rgba(251,191,36,0.28)' stroke-width='2'/%3E%3Ccircle cx='90' cy='90' r='70' fill='url(%23glow)'/%3E%3Ccircle cx='90' cy='90' r='52' fill='rgba(255,255,255,0.03)' stroke='url(%23copper)' stroke-width='5' stroke-dasharray='265 62' stroke-linecap='round' transform='rotate(-55 90 90)'/%3E%3Ccircle cx='90' cy='90' r='36' fill='none' stroke='rgba(253,230,138,0.22)' stroke-width='1.5'/%3E%3Cpolygon points='90,42 100,80 90,74 80,80' fill='url(%23copper)'/%3E%3Cpolygon points='90,138 80,100 90,106 100,100' fill='rgba(255,255,255,0.22)'/%3E%3Cpath d='M56 92h14l7-14 10 26 9-20 6 8h22' fill='none' stroke='%23fde68a' stroke-width='4.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='90' cy='90' r='4.5' fill='%230d0d0f' stroke='%23fbbf24' stroke-width='2.5'/%3E%3C/svg%3E" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3CradialGradient id='bg' cx='24%25' cy='18%25' r='90%25'%3E%3Cstop offset='0%25' stop-color='%2323180c'/%3E%3Cstop offset='55%25' stop-color='%230d0d0f'/%3E%3Cstop offset='100%25' stop-color='%23050507'/%3E%3C/radialGradient%3E%3CradialGradient id='glow' cx='50%25' cy='50%25' r='50%25'%3E%3Cstop offset='0%25' stop-color='%23f59e0b' stop-opacity='0.34'/%3E%3Cstop offset='100%25' stop-color='%23f59e0b' stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient id='copper' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23fde68a'/%3E%3Cstop offset='45%25' stop-color='%23f59e0b'/%3E%3Cstop offset='100%25' stop-color='%2392400e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23bg)'/%3E%3Crect x='6' y='6' width='168' height='168' rx='35' fill='none' stroke='rgba(251,191,36,0.28)' stroke-width='2'/%3E%3Ccircle cx='90' cy='90' r='70' fill='url(%23glow)'/%3E%3Ccircle cx='90' cy='90' r='52' fill='rgba(255,255,255,0.03)' stroke='url(%23copper)' stroke-width='5' stroke-dasharray='265 62' stroke-linecap='round' transform='rotate(-55 90 90)'/%3E%3Ccircle cx='90' cy='90' r='36' fill='none' stroke='rgba(253,230,138,0.22)' stroke-width='1.5'/%3E%3Cpolygon points='90,42 100,80 90,74 80,80' fill='url(%23copper)'/%3E%3Cpolygon points='90,138 80,100 90,106 100,100' fill='rgba(255,255,255,0.22)'/%3E%3Cpath d='M56 92h14l7-14 10 26 9-20 6 8h22' fill='none' stroke='%23fde68a' stroke-width='4.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='90' cy='90' r='4.5' fill='%230d0d0f' stroke='%23fbbf24' stroke-width='2.5'/%3E%3C/svg%3E" />
+  <title>Life Dashboard v2.3</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-base: #070709;
+      --surface-1: rgba(24, 24, 29, 0.86);
+      --surface-2: rgba(12, 12, 16, 0.94);
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --border-amber: rgba(251, 191, 36, 0.55);
+      --text-main: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --amber-1: #fbbf24;
+      --amber-2: #d97706;
+      --amber-3: #92400e;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 12% 6%, rgba(217, 119, 6, 0.22), transparent 36%),
+        radial-gradient(circle at 88% 16%, rgba(180, 83, 9, 0.16), transparent 42%),
+        var(--bg-base);
+      color: var(--text-main);
+      -webkit-font-smoothing: antialiased;
+    }
+    .app-shell {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 16px 14px 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    @media (min-width: 640px) {
+      .app-shell { padding: 22px 20px 64px; gap: 16px; }
+    }
+    .glass-card {
+      background: linear-gradient(155deg, var(--surface-1), var(--surface-2));
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 24px;
+      box-shadow: 0 20px 44px -26px rgba(0, 0, 0, 0.9);
+    }
+    .pill {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      color: #e4e4e7;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+    }
+    .pill:hover { border-color: rgba(251, 191, 36, 0.45); }
+    .pill:active { transform: scale(0.98); }
+    .copper-btn {
+      background: linear-gradient(135deg, var(--amber-1) 0%, var(--amber-2) 55%, var(--amber-3) 100%);
+      color: #09090b;
+      font-weight: 900;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: filter 0.15s ease, transform 0.1s ease;
+    }
+    .copper-btn:hover { filter: brightness(1.06); }
+    .copper-btn:active { transform: scale(0.98); }
+    .copper-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .active-pill {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.28), rgba(180, 83, 9, 0.2));
+      border-color: var(--border-amber);
+      color: #fde68a;
+      font-weight: 800;
+    }
+    .input-field {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.54);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 8px 11px;
+      font-size: 12px;
+      color: #f4f4f5;
+      outline: none;
+    }
+    .input-field:focus { border-color: var(--amber-1); }
+    .field-label {
+      display: block;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .sub-box {
+      background: rgba(0, 0, 0, 0.38);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 18px;
+      padding: 12px;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    @media (min-width: 640px) {
+      .grid-2 { grid-template-columns: repeat(2, 1fr); }
+      .grid-4 { grid-template-columns: repeat(4, 1fr); }
+    }
+    @media (min-width: 840px) {
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    }
+    .tab-nav {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    .tab-nav::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      flex: 0 0 auto;
+      padding: 9px 15px;
+      font-size: 12px;
+      font-weight: 800;
+      border-radius: 16px;
+    }
+    .progress-track {
+      height: 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .toast-box {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 70;
+      padding: 10px 16px;
+      border-radius: 16px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #fef3c7;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      background: rgba(18, 18, 22, 0.96);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
+    }
+    .error-banner {
+      border: 1px solid rgba(244, 63, 94, 0.55);
+      background: rgba(69, 10, 24, 0.92);
+      color: #fecdd3;
+      border-radius: 16px;
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Global Error Banner (non-blocking) -->
+    <div id="globalErrorBanner" class="error-banner between hidden" role="alert">
+      <span id="globalErrorText">Runtime-Hinweis</span>
+      <button id="dismissErrorBtn" type="button" class="pill" style="padding:4px 9px;font-size:11px;font-weight:700;">✕</button>
+    </div>
+
+    <!-- Header -->
+    <header class="glass-card between" style="padding:16px 18px;">
+      <div class="row" style="gap:12px;min-width:0;">
+        <div aria-hidden="true" style="width:46px;height:46px;border-radius:14px;flex-shrink:0;box-shadow:0 10px 24px -10px rgba(245,158,11,0.55);overflow:hidden;border:1px solid rgba(251,191,36,0.25);">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" style="width:100%;height:100%;display:block;">
+            <defs>
+              <radialGradient id="hdrIconBg" cx="24%" cy="18%" r="90%">
+                <stop offset="0%" stop-color="#23180c" />
+                <stop offset="55%" stop-color="#0d0d0f" />
+                <stop offset="100%" stop-color="#050507" />
+              </radialGradient>
+              <radialGradient id="hdrIconGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.34" />
+                <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+              </radialGradient>
+              <linearGradient id="hdrIconCopper" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fde68a" />
+                <stop offset="45%" stop-color="#f59e0b" />
+                <stop offset="100%" stop-color="#92400e" />
+              </linearGradient>
+            </defs>
+            <rect width="180" height="180" rx="40" fill="url(#hdrIconBg)" />
+            <circle cx="90" cy="90" r="70" fill="url(#hdrIconGlow)" />
+            <circle cx="90" cy="90" r="52" fill="rgba(255,255,255,0.03)" stroke="url(#hdrIconCopper)" stroke-width="6" stroke-dasharray="265 62" stroke-linecap="round" transform="rotate(-55 90 90)" />
+            <circle cx="90" cy="90" r="36" fill="none" stroke="rgba(253,230,138,0.22)" stroke-width="2" />
+            <polygon points="90,42 100,80 90,74 80,80" fill="url(#hdrIconCopper)" />
+            <polygon points="90,138 80,100 90,106 100,100" fill="rgba(255,255,255,0.22)" />
+            <path d="M56 92h14l7-14 10 26 9-20 6 8h22" fill="none" stroke="#fde68a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="90" cy="90" r="4.5" fill="#0d0d0f" stroke="#fbbf24" stroke-width="2.5" />
+          </svg>
+        </div>
+        <div style="min-width:0;">
+          <div class="row" style="gap:8px;">
+            <h1 style="margin:0;font-size:19px;font-weight:900;letter-spacing:-0.02em;">Life Dashboard</h1>
+            <span class="chip" style="background:rgba(245,158,11,0.16);border-color:rgba(251,191,36,0.38);color:#fde68a;text-transform:uppercase;letter-spacing:0.06em;">v2.3</span>
+          </div>
+          <p id="headerDateLabel" style="margin:2px 0 0;font-size:12px;color:var(--text-muted);"></p>
+        </div>
+      </div>
+      <div class="row">
+        <div id="streakBadge" class="pill tabular" style="padding:6px 11px;font-size:12px;font-weight:800;color:#fde68a;cursor:default;">
+          <span id="streakFlames">🔥</span> <span id="streakDays">0d</span>
+        </div>
+        <button id="openBackupBtn" type="button" class="pill" style="padding:7px 12px;font-size:12px;font-weight:700;">Backup</button>
+        <button id="openResetBtn" type="button" class="pill" style="padding:7px 12px;font-size:12px;font-weight:700;color:#fda4af;">Reset</button>
+      </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav id="tabNav" class="tab-nav" aria-label="Hauptnavigation">
+      <button type="button" data-tab="heute" class="pill tab-btn active-pill">Heute</button>
+      <button type="button" data-tab="sport" class="pill tab-btn">Sport</button>
+      <button type="button" data-tab="training" class="pill tab-btn">Training</button>
+      <button type="button" data-tab="kite" class="pill tab-btn">Kite</button>
+      <button type="button" data-tab="padel" class="pill tab-btn">Padel</button>
+      <button type="button" data-tab="fokus" class="pill tab-btn">Fokus</button>
+    </nav>
+
+    <!-- Inline Reset Confirmation -->
+    <div id="resetConfirmBar" class="glass-card between hidden" style="padding:12px 16px;border-color:rgba(244,63,94,0.45);">
+      <span style="font-size:12px;font-weight:700;color:#fecdd3;">Alle lokalen Daten (schemaVersion 2) wirklich unwiderruflich löschen?</span>
+      <div class="row">
+        <button id="cancelResetBtn" type="button" class="pill" style="padding:6px 12px;font-size:12px;font-weight:700;">Abbrechen</button>
+        <button id="confirmResetBtn" type="button" style="background:#f43f5e;color:#09090b;font-weight:900;border:none;border-radius:12px;padding:6px 12px;font-size:12px;cursor:pointer;">Endgültig löschen</button>
+      </div>
+    </div>
+
+    <!-- TAB 1: HEUTE -->
+    <section id="tab-heute" class="tab-panel" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="grid-3">
+        <!-- Hydration -->
+        <div class="glass-card" style="padding:16px;display:flex;flex-direction:column;gap:11px;">
+          <div class="between">
+            <h2 style="margin:0;font-size:14px;font-weight:900;">Hydration</h2>
+            <span id="hydrationPct" class="tabular" style="font-size:12px;font-weight:800;color:#fbbf24;">0%</span>
+          </div>
+          <div class="between">
+            <span id="hydrationAmount" class="tabular" style="font-size:24px;font-weight:900;">0 ml</span>
+            <div class="row" style="gap:5px;">
+              <button id="hydrationGoalMinus" type="button" class="pill" style="width:28px;height:28px;font-weight:900;" aria-label="Ziel -250ml">−</button>
+              <span id="hydrationGoalLabel" class="tabular" style="font-size:12px;font-weight:700;color:#d4d4d8;min-width:74px;text-align:center;">Ziel 2500 ml</span>
+              <button id="hydrationGoalPlus" type="button" class="pill" style="width:28px;height:28px;font-weight:900;" aria-label="Ziel +250ml">+</button>
+            </div>
+          </div>
+          <div class="progress-track">
+            <div id="hydrationBar" class="progress-fill" style="width:0%;background:linear-gradient(90deg,#fbbf24,#d97706);"></div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">
+            <button type="button" data-water-delta="-250" class="pill" style="padding:8px 4px;font-size:11px;font-weight:800;color:#fca5a5;">−250</button>
+            <button type="button" data-water-delta="250" class="pill" style="padding:8px 4px;font-size:11px;font-weight:800;color:#fde68a;">+250</button>
+            <button type="button" data-water-delta="500" class="pill" style="padding:8px 4px;font-size:11px;font-weight:800;color:#fde68a;">+500</button>
+            <button id="waterUndoBtn" type="button" class="pill" style="padding:8px 4px;font-size:11px;font-weight:700;">Undo</button>
+          </div>
+        </div>
+
+        <!-- Protein-Tracker -->
+        <div class="glass-card" style="padding:16px;display:flex;flex-direction:column;gap:10px;">
+          <div class="between">
+            <h2 style="margin:0;font-size:14px;font-weight:900;">Eiweiß-Tracker</h2>
+            <div class="row" style="gap:5px;">
+              <button id="proteinEditToggle" type="button" class="pill" style="padding:4px 9px;font-size:10px;font-weight:700;">Bearbeiten</button>
+              <button id="proteinUndoBtn" type="button" class="pill" style="padding:4px 8px;font-size:10px;font-weight:700;">Undo</button>
+            </div>
+          </div>
+          <div class="between">
+            <span id="proteinTotal" class="tabular" style="font-size:24px;font-weight:900;">0 g</span>
+            <span id="proteinGoalLabel" class="tabular" style="font-size:12px;font-weight:700;color:var(--text-muted);">Ziel 150 g</span>
+          </div>
+          <div class="progress-track">
+            <div id="proteinBar" class="progress-fill" style="width:0%;background:linear-gradient(90deg,#f59e0b,#ea580c);"></div>
+          </div>
+          <div id="proteinPresets" class="row" style="gap:6px;"></div>
+          <div class="row" style="gap:6px;">
+            <input id="proteinCustomInput" type="number" min="1" max="300" placeholder="+ g manuell" class="input-field tabular" style="flex:1;min-width:0;" />
+            <button id="proteinCustomAddBtn" type="button" class="copper-btn" style="padding:8px 13px;font-size:12px;">+</button>
+          </div>
+          <div id="proteinEditor" class="hidden" style="border-top:1px solid var(--border-subtle);padding-top:9px;display:flex;flex-direction:column;gap:7px;">
+            <div class="between">
+              <label class="row" style="gap:6px;font-size:11px;color:var(--text-muted);">
+                Ziel (g)
+                <input id="proteinGoalInput" type="number" min="50" max="400" class="input-field tabular" style="width:76px;padding:4px 8px;" />
+              </label>
+              <button id="proteinResetPresetsBtn" type="button" class="pill" style="padding:4px 8px;font-size:10px;font-weight:700;">Standard</button>
+            </div>
+            <div class="row" style="gap:6px;">
+              <input id="newPresetName" type="text" placeholder="Preset (z. B. Skyr)" class="input-field" style="flex:1;min-width:0;padding:6px 8px;" />
+              <input id="newPresetGrams" type="number" min="1" max="200" placeholder="g" class="input-field tabular" style="width:62px;padding:6px 8px;" />
+              <button id="addPresetBtn" type="button" class="copper-btn" style="padding:6px 11px;font-size:12px;">+</button>
+            </div>
+            <div id="proteinPresetList" style="display:flex;flex-direction:column;gap:5px;"></div>
+          </div>
+          <div id="proteinLog" style="font-size:11px;color:var(--text-muted);max-height:110px;overflow-y:auto;display:flex;flex-direction:column;gap:3px;"></div>
+        </div>
+
+        <!-- Supplements -->
+        <div class="glass-card" style="padding:16px;display:flex;flex-direction:column;gap:10px;">
+          <div class="between">
+            <h2 style="margin:0;font-size:14px;font-weight:900;">Supplements</h2>
+            <div class="row" style="gap:5px;">
+              <button id="suppEditToggle" type="button" class="pill" style="padding:4px 9px;font-size:10px;font-weight:700;">Bearbeiten</button>
+              <button id="suppUndoBtn" type="button" class="pill" style="padding:4px 8px;font-size:10px;font-weight:700;">Undo</button>
+              <button id="suppResetBtn" type="button" class="pill" style="padding:4px 8px;font-size:10px;font-weight:700;">Reset</button>
+            </div>
+          </div>
+          <div class="between tabular" style="font-size:12px;color:var(--text-muted);">
+            <span id="suppProgressLabel">0 / 0 erledigt</span>
+            <span id="suppPct" style="font-weight:800;color:#34d399;">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="suppBar" class="progress-fill" style="width:0%;background:#34d399;"></div>
+          </div>
+          <div id="suppList" style="display:flex;flex-direction:column;gap:6px;"></div>
+          <div id="suppEditor" class="hidden" style="border-top:1px solid var(--border-subtle);padding-top:9px;display:flex;flex-direction:column;gap:7px;">
+            <div class="between">
+              <span style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;">Liste anpassen</span>
+              <button id="suppResetListBtn" type="button" class="pill" style="padding:4px 8px;font-size:10px;font-weight:700;">Standard</button>
+            </div>
+            <div class="row" style="gap:6px;">
+              <input id="newSuppName" type="text" placeholder="Supplement" class="input-field" style="flex:1;min-width:0;padding:6px 8px;" />
+              <input id="newSuppDose" type="text" placeholder="Dosis" class="input-field" style="width:76px;padding:6px 8px;" />
+              <button id="addSuppBtn" type="button" class="copper-btn" style="padding:6px 11px;font-size:12px;">+</button>
+            </div>
+            <div id="suppEditorList" style="display:flex;flex-direction:column;gap:5px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Weekly Goal Ring + Deload Ampel -->
+      <div class="grid-2">
+        <div class="glass-card row" style="padding:16px;gap:14px;">
+          <svg viewBox="0 0 84 84" style="width:76px;height:76px;flex-shrink:0;transform:rotate(-90deg);">
+            <circle cx="42" cy="42" r="34" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="8" />
+            <circle id="weekRingCircle" cx="42" cy="42" r="34" fill="none" stroke="#f59e0b" stroke-width="8" stroke-linecap="round" stroke-dasharray="213.6" stroke-dashoffset="213.6" />
+          </svg>
+          <div style="min-width:0;">
+            <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);font-weight:800;">Wochen-Ziel (7 Tage)</div>
+            <div id="weekRingTitle" class="tabular" style="font-size:18px;font-weight:900;margin-top:2px;">0 / 4 aktive Tage</div>
+            <div id="weekRingSub" class="tabular" style="font-size:12px;color:var(--text-muted);margin-top:2px;">0 min Gesamtvolumen</div>
+          </div>
+        </div>
+        <div class="glass-card" style="padding:16px;display:flex;flex-direction:column;justify-content:center;gap:6px;">
+          <div class="between">
+            <span style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);font-weight:800;">Erholungs-Ampel</span>
+            <span id="deloadBadge" class="chip" style="background:rgba(52,211,153,0.16);color:#6ee7b7;">Bereit</span>
+          </div>
+          <p id="deloadText" style="margin:0;font-size:12px;color:#d4d4d8;line-height:1.45;">Noch keine Sessions im 7-Tage-Fenster.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SPORT -->
+    <section id="tab-sport" class="tab-panel hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="glass-card" style="padding:18px;display:flex;flex-direction:column;gap:14px;">
+        <div class="between">
+          <div>
+            <h2 style="margin:0;font-size:16px;font-weight:900;">Sport-Übersicht (7 Tage)</h2>
+            <p style="margin:2px 0 0;font-size:12px;color:var(--text-muted);">Training, Kite &amp; Padel kombiniert</p>
+          </div>
+          <div id="sportSummaryChips" class="row tabular"></div>
+        </div>
+        <div class="sub-box">
+          <svg id="sportOverviewSvg" viewBox="0 0 640 195" style="width:100%;height:auto;display:block;"></svg>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <div class="between" style="font-size:11px;color:var(--text-muted);">
+            <span>Balance-Balken (Minuten gesamt)</span>
+            <span id="sportBalanceLabel" class="tabular">0m / 0m / 0m</span>
+          </div>
+          <div id="sportBalanceBar" style="display:flex;height:12px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,0.08);"></div>
+        </div>
+      </div>
+
+      <div class="glass-card" style="padding:18px;display:flex;flex-direction:column;gap:10px;">
+        <div class="between">
+          <h3 style="margin:0;font-size:14px;font-weight:900;">Letzte Sessions (alle Disziplinen)</h3>
+          <span id="sportRecentCount" class="tabular" style="font-size:11px;color:var(--text-muted);">0 Einträge</span>
+        </div>
+        <div id="sportRecentList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: TRAINING -->
+    <section id="tab-training" class="tab-panel hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <form id="workoutForm" class="glass-card" style="padding:18px;display:flex;flex-direction:column;gap:12px;">
+        <div class="between">
+          <h2 style="margin:0;font-size:16px;font-weight:900;">Training loggen</h2>
+          <div class="row" style="gap:6px;">
+            <button type="button" data-wtype="Kraft" class="pill wtype-btn active-pill" style="padding:6px 12px;font-size:12px;">Kraft</button>
+            <button type="button" data-wtype="Cardio" class="pill wtype-btn" style="padding:6px 12px;font-size:12px;">Cardio</button>
+            <button type="button" data-wtype="Stretch" class="pill wtype-btn" style="padding:6px 12px;font-size:12px;">Stretch</button>
+          </div>
+        </div>
+
+        <div class="sub-box" style="display:flex;flex-direction:column;gap:8px;">
+          <div class="between">
+            <span id="workoutSubcatTitle" style="font-size:11px;font-weight:800;color:#fbbf24;">Kraft-Unterkategorien</span>
+            <button id="workoutSubcatEditToggle" type="button" class="pill" style="padding:4px 9px;font-size:10px;font-weight:700;">Kategorien bearbeiten</button>
+          </div>
+          <div id="workoutSubcatButtons" class="row" style="gap:6px;"></div>
+          <div id="workoutSubcatEditorPanel" class="hidden" style="border-top:1px solid var(--border-subtle);padding-top:8px;display:flex;flex-direction:column;gap:7px;">
+            <div class="between">
+              <span style="font-size:10px;color:var(--text-muted);text-transform:uppercase;">Hinzufügen, umbenennen, sortieren, löschen</span>
+              <button id="workoutSubcatResetBtn" type="button" class="pill" style="padding:3px 8px;font-size:10px;font-weight:700;">Standard</button>
+            </div>
+            <div class="row" style="gap:6px;">
+              <input id="newWorkoutSubcatInput" type="text" placeholder="Neue Unterkategorie..." class="input-field" style="flex:1;min-width:0;" />
+              <button id="addWorkoutSubcatBtn" type="button" class="copper-btn" style="padding:7px 12px;font-size:12px;">+</button>
+            </div>
+            <div id="workoutSubcatEditorList" style="display:flex;flex-direction:column;gap:5px;"></div>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div>
+            <label for="workoutDateInput" class="field-label">Datum</label>
+            <input id="workoutDateInput" type="date" class="input-field" />
+          </div>
+          <div>
+            <label for="workoutDurationInput" class="field-label">Dauer (min)</label>
+            <input id="workoutDurationInput" type="number" min="5" max="480" value="45" class="input-field tabular" />
+          </div>
+          <div>
+            <label for="workoutLoadInput" class="field-label">Gewicht (kg)</label>
+            <input id="workoutLoadInput" type="text" placeholder="z. B. 80 oder 6,5" class="input-field tabular" />
+          </div>
+        </div>
+
+        <div class="between">
+          <div class="row" style="gap:5px;">
+            <span style="font-size:11px;color:var(--text-muted);">Intensität:</span>
+            <button type="button" data-wint="1" class="pill wint-btn" style="width:28px;height:28px;font-size:12px;font-weight:700;">1</button>
+            <button type="button" data-wint="2" class="pill wint-btn" style="width:28px;height:28px;font-size:12px;font-weight:700;">2</button>
+            <button type="button" data-wint="3" class="pill wint-btn active-pill" style="width:28px;height:28px;font-size:12px;">3</button>
+            <button type="button" data-wint="4" class="pill wint-btn" style="width:28px;height:28px;font-size:12px;font-weight:700;">4</button>
+            <button type="button" data-wint="5" class="pill wint-btn" style="width:28px;height:28px;font-size:12px;font-weight:700;">5</button>
+          </div>
+          <span style="font-size:11px;color:var(--text-muted);">Gewicht in Klammern als kg, z. B. (80 kg)</span>
+        </div>
+
+        <div class="row">
+          <button type="submit" class="copper-btn" style="padding:10px 16px;font-size:12px;">Training speichern</button>
+          <button id="saveWorkoutPlanBtn" type="button" class="pill" style="padding:10px 15px;font-size:12px;font-weight:800;color:#fde68a;">Als Trainingsplan speichern</button>
+        </div>
+      </form>
+
+      <div class="glass-card" style="padding:18px;display:flex;flex-direction:column;gap:10px;">
+        <div class="between">
+          <h3 style="margin:0;font-size:14px;font-weight:900;">Gespeicherte Trainingspläne</h3>
+          <span id="workoutPlanCount" class="tabular" style="font-size:11px;color:var(--text-muted);">0 Pläne</span>
+        </div>
+        <div id="workoutPlanList" class="grid-2"></div>
+      </div>
+
+      <div id="workoutList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </section>
+
+    <!-- TAB 4: KITE -->
+    <section id="tab-kite" class="tab-panel hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <form id="kiteForm" class="glass-card" style="padding:18px;display:flex;flex-direction:column;gap:12px;">
+        <div class="between">
+          <h2 style="margin:0;font-size:16px;font-weight:900;">Kite-Session loggen</h2>
+          <span id="kiteSaveStatus" style="font-size:12px;font-weight:800;color:#fbbf24;"></span>
+        </div>
+
+        <!-- Spot-Tags (ohne Freitext-Feld) -->
+        <div class="sub-box" style="display:flex;flex-direction:column;gap:8px;">
+          <div class="between">
+            <span style="font-size:11px;font-weight:800;color:#6ee7b7;">Spot-Tags</span>
+            <button id="kiteSpotManageToggleBtn" type="button" class="pill" style="padding:4px 9px;font-size:10px;font-weight:700;">Spots bearbeiten</button>
+          </div>
+          <div id="kiteSpotButtons" class="row" style="gap:6px;"></div>
+          <div id="kiteSpotEditorPanel" class="hidden" style="border-top:1px solid var(--border-subtle);padding-top:8px;display:flex;flex-direction:column;gap:6px;">
+            <div class="between">
+              <span style="font-size:10px;color:var(--text-muted);">Bearbeiten / Sortieren / Löschen</span>
+              <button id="kiteSpotRestoreDefaultsBtn" type="button" class="pill" style="padding:3px 8px;font-size:10px;font-weight:700;">Standard</button>
+            </div>
+            <div class="row" style="gap:6px;">
+              <input id="newKiteSpotInput" type="text" placeholder="Neuer Spot" class="input-field" style="flex:1;min-width:0;" />
+              <button id="kiteSpotAddBtn" type="button" class="copper-btn" style="padding:7px 12px;font-size:12px;">+</button>
+            </div>
+            <div id="kiteSpotEditorList" style="display:flex;flex-direction:column;gap:5px;"></div>
+          </div>
+        </div>
+
+        <!-- Datum & Dauer Chips -->
+        <div class="grid-2">
+          <div>
+            <label for="kiteDateInput" class="field-label">Datum</label>
+            <input id="kiteDateInput" type="date" class="input-field" />
+          </div>
+          <div>
+            <label for="kiteDurationInput" class="field-label">Dauer (min)</label>
+            <div id="kiteDurationChips" class="row" style="gap:5px;margin-bottom:6px;">
+              <button type="button" data-kite-dur="30" class="pill kite-dur-btn" style="padding:4px 9px;font-size:11px;font-weight:700;">30m</button>
+              <button type="button" data-kite-dur="45" class="pill kite-dur-btn" style="padding:4px 9px;font-size:11px;font-weight:700;">45m</button>
+              <button type="button" data-kite-dur="60" class="pill kite-dur-btn" style="padding:4px 9px;font-size:11px;font-weight:700;">60m</button>
+              <button type="button" data-kite-dur="90" class="pill kite-dur-btn active-pill" style="padding:4px 9px;font-size:11px;">90m</button>
+              <button type="button" data-kite-dur="120" class="pill kite-dur-btn" style="padding:4px 9px;font-size:11px;font-weight:700;">120m</button>
+              <button type="button" data-kite-dur="150" class="pill kite-dur-btn" style="padding:4px 9px;font-size:11px;font-weight:700;">150m</button>
+            </div>
+            <input id="kiteDurationInput" type="number" min="5" max="720" value="90" class="input-field tabular" />
+          </div>
+        </div>
+
+        <!-- Windstärke-Tags -->
+        <div class="sub-box" style="display:flex;flex-direction:column;gap:8px;">
+          <div class="between">
+            <span style="font-size:11px;font-weight:800;color:#fbbf24;">Windstärke-Tags</span>
+            <button id="kiteWindManageToggleBtn" type="button" class="pill" style="padding:4px 9px;font-size:10px;font-weight:700;">Wind bearbeiten</button>
+          </div>
+          <div id="kiteWindButtons" class="row" style="gap:6px;"></div>
+          <div id="kiteWindEditorPanel" class="hidden" style="border-top:1px solid var(--border-subtle);padding-top:8px;display:flex;flex-direction:column;gap:6px;">
+            <div class="between">
+              <span style="font-size:10px;color:var(--text-muted);">Bearbeiten / Sortieren / Löschen</span>
+              <button id="kiteWindRestoreDefaultsBtn" type="button" class="pill" style="padding:3px 8px;font-size:10px;font-weight:700;">Standard</button>
+            </div>
+            <div class="row" style="gap:6px;">
+              <input id="newKiteWindInput" type="text" placeholder="Neue Windstärke (z. B. 18–22 kn)" class="input-field" style="flex:1;min-width:0;" />
+              <button id="kiteWindAddBtn" type="button" class="copper-btn" style="padding:7px 12px;font-size:12px;">+</button>
+            </div>
+            <div id="kiteWindEditorList" style="display:flex;flex-direction:column;gap:5px;"></div>
+          </div>
+        </div>
+
+        <!-- Bedingungs-Tags -->
+        <div class="sub-box" style="display:flex;flex-direction:column;gap:8px;">
+          <div class="between">
+            <span style="font-size:11px;font-weight:800;color:#7dd3fc;">Bedingungs-Tags</span>
+            <button id="kiteTagsManageToggleBtn" type="button" class="pill" style="padding:4px 9px;font-size:10px;font-weight:700;">Tags bearbeiten</button>
+          </div>
+          <div id="kiteTagButtons" class="row" style="gap:6px;"></div>
+          <div id="kiteTagsEditorPanel" class="hidden" style="border-top:1px solid var(--border-subtle);padding-top:8px;display:flex;flex-direction:column;gap:6px;">
+            <div class="between">
+              <span style="font-size:10px;color:var(--text-muted);">Bearbeiten / Sortieren / Löschen</span>
+              <button id="kiteTagsRestoreDefaultsBtn" type="button" class="pill" style="padding:3px 8px;font-size:10px;font-weight:700;">Standard</button>
+            </div>
+            <div class="row" style="gap:6px;">
+              <input id="newKiteTagInput" type="text" placeholder="Neuer Tag (z. B. Welle)" class="input-field" style="flex:1;min-width:0;" />
+              <button id="kiteTagAddBtn" type="button" class="copper-btn" style="padding:7px 12px;font-size:12px;">+</button>
+            </div>
+            <div id="kiteTagsEditorList" style="display:flex;flex-direction:column;gap:5px;"></div>
+          </div>
+        </div>
+
+        <!-- Wetter-Tags -->
+        <div class="sub-box" style="display:flex;flex-direction:column;gap:8px;">
+          <div class="between">
+            <span style="font-size:11px;font-weight:800;color:#fde68a;">Wetter-Tags</span>
+            <button id="kiteWeatherManageToggleBtn" type="button" class="pill" style="padding:4px 9px;font-size:10px;font-weight:700;">Wetter bearbeiten</button>
+          </div>
+          <div id="kiteWeatherButtons" class="row" style="gap:6px;"></div>
+          <div id="kiteWeatherEditorPanel" class="hidden" style="border-top:1px solid var(--border-subtle);padding-top:8px;display:flex;flex-direction:column;gap:6px;">
+            <div class="between">
+              <span style="font-size:10px;color:var(--text-muted);">Bearbeiten / Sortieren / Löschen</span>
+              <button id="kiteWeatherRestoreDefaultsBtn" type="button" class="pill" style="padding:3px 8px;font-size:10px;font-weight:700;">Standard</button>
+            </div>
+            <div class="row" style="gap:6px;">
+              <input id="newKiteWeatherInput" type="text" placeholder="Neues Wetter (z. B. Schauer)" class="input-field" style="flex:1;min-width:0;" />
+              <button id="kiteWeatherAddBtn" type="button" class="copper-btn" style="padding:7px 12px;font-size:12px;">+</button>
+            </div>
+            <div id="kiteWeatherEditorList" style="display:flex;flex-direction:column;gap:5px;"></div>
+          </div>
+        </div>
+
+        <!-- Gear-Tags -->
+        <div class="sub-box" style="display:flex;flex-direction:column;gap:8px;">
+          <div class="between">
+            <span style="font-size:11px;font-weight:800;color:#c4b5fd;">Gear-Tags</span>
+            <button id="kiteGearManageToggleBtn" type="button" class="pill" style="padding:4px 9px;font-size:10px;font-weight:700;">Gear bearbeiten</button>
+          </div>
+          <div id="kiteGearButtons" class="row" style="gap:6px;"></div>
+          <div id="kiteGearEditorPanel" class="hidden" style="border-top:1px solid var(--border-subtle);padding-top:8px;display:flex;flex-direction:column;gap:6px;">
+            <div class="between">
+              <span style="font-size:10px;color:var(--text-muted);">Bearbeiten / Sortieren / Löschen</span>
+              <button id="kiteGearRestoreDefaultsBtn" type="button" class="pill" style="padding:3px 8px;font-size:10px;font-weight:700;">Standard</button>
+            </div>
+            <div class="row" style="gap:6px;">
+              <input id="newKiteGearInput" type="text" placeholder="Neues Gear (z. B. 7 m² Nexus)" class="input-field" style="flex:1;min-width:0;" />
+              <button id="kiteGearAddBtn" type="button" class="copper-btn" style="padding:7px 12px;font-size:12px;">+</button>
+            </div>
+            <div id="kiteGearEditorList" style="display:flex;flex-direction:column;gap:5px;"></div>
+          </div>
+        </div>
+
+        <!-- Intensität & Rating 1-5 -->
+        <div class="between">
+          <div class="row" style="gap:5px;">
+            <span style="font-size:11px;color:var(--text-muted);">Intensität:</span>
+            <button type="button" data-kite-intensity="1" class="pill kite-int-btn" style="width:28px;height:28px;font-size:12px;font-weight:700;">1</button>
+            <button type="button" data-kite-intensity="2" class="pill kite-int-btn" style="width:28px;height:28px;font-size:12px;font-weight:700;">2</button>
+            <button type="button" data-kite-intensity="3" class="pill kite-int-btn active-pill" style="width:28px;height:28px;font-size:12px;">3</button>
+            <button type="button" data-kite-intensity="4" class="pill kite-int-btn" style="width:28px;height:28px;font-size:12px;font-weight:700;">4</button>
+            <button type="button" data-kite-intensity="5" class="pill kite-int-btn" style="width:28px;height:28px;font-size:12px;font-weight:700;">5</button>
+          </div>
+          <div class="row" style="gap:5px;">
+            <span style="font-size:11px;color:var(--text-muted);">Rating:</span>
+            <button type="button" data-kite-rating="1" class="pill kite-rating-btn" style="width:28px;height:28px;font-size:12px;font-weight:700;">1</button>
+            <button type="button" data-kite-rating="2" class="pill kite-rating-btn" style="width:28px;height:28px;font-size:12px;font-weight:700;">2</button>
+            <button type="button" data-kite-rating="3" class="pill kite-rating-btn" style="width:28px;height:28px;font-size:12px;font-weight:700;">3</button>
+            <button type="button" data-kite-rating="4" class="pill kite-rating-btn active-pill" style="width:28px;height:28px;font-size:12px;">4</button>
+            <button type="button" data-kite-rating="5" class="pill kite-rating-btn" style="width:28px;height:28px;font-size:12px;font-weight:700;">5</button>
+          </div>
+        </div>
+
+        <textarea id="kiteNotesInput" rows="2" placeholder="Notizen (Freitext)..." class="input-field" style="resize:vertical;"></textarea>
+        <button id="kiteSaveBtn" type="submit" class="copper-btn" style="padding:10px 16px;font-size:12px;align-self:flex-start;">Kite-Session speichern</button>
+      </form>
+
+      <!-- Kite-Verlauf -->
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <h3 style="margin:0 4px;font-size:14px;font-weight:900;">Kite-Verlauf</h3>
+        <div id="kiteList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+
+      <!-- Kite-Statistiken -->
+      <div class="glass-card" style="padding:18px;display:flex;flex-direction:column;gap:12px;">
+        <h3 style="margin:0;font-size:14px;font-weight:900;">Kite-Statistiken</h3>
+        <div class="grid-4 tabular">
+          <div class="sub-box">
+            <div style="font-size:10px;color:var(--text-muted);">Gesamtzeit</div>
+            <div id="kiteStatTotalTime" style="font-size:16px;font-weight:900;margin-top:2px;">0h 0m</div>
+          </div>
+          <div class="sub-box">
+            <div style="font-size:10px;color:var(--text-muted);">Sessions / Ø</div>
+            <div id="kiteStatAvgDur" style="font-size:16px;font-weight:900;margin-top:2px;">0 · 0m</div>
+          </div>
+          <div class="sub-box">
+            <div style="font-size:10px;color:var(--text-muted);">Ø Rating / Int.</div>
+            <div id="kiteStatAvgRating" style="font-size:16px;font-weight:900;color:#fbbf24;margin-top:2px;">–</div>
+          </div>
+          <div class="sub-box">
+            <div style="font-size:10px;color:var(--text-muted);">Top Spot / Wind</div>
+            <div id="kiteStatTopCombo" style="font-size:12px;font-weight:800;color:#e4e4e7;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">–</div>
+          </div>
+        </div>
+        <div class="sub-box">
+          <svg id="kiteStatsSvg" viewBox="0 0 640 168" style="width:100%;height:auto;display:block;"></svg>
+        </div>
+        <p id="kiteStatBreakdown" style="margin:0;font-size:12px;color:var(--text-muted);"></p>
+      </div>
+    </section>
+
+    <!-- TAB 5: PADEL -->
+    <section id="tab-padel" class="tab-panel hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <form id="padelForm" class="glass-card" style="padding:18px;display:flex;flex-direction:column;gap:12px;">
+        <div class="between">
+          <h2 style="margin:0;font-size:16px;font-weight:900;">Padel-Session loggen</h2>
+          <span id="padelSaveStatus" style="font-size:12px;font-weight:800;color:#fbbf24;"></span>
+        </div>
+
+        <!-- Court-Tags (ohne Freitext-Feld) -->
+        <div class="sub-box" style="display:flex;flex-direction:column;gap:8px;">
+          <div class="between">
+            <span style="font-size:11px;font-weight:800;color:#6ee7b7;">Court-Tags</span>
+            <button id="padelCourtManageToggleBtn" type="button" class="pill" style="padding:4px 9px;font-size:10px;font-weight:700;">Court-Tags bearbeiten</button>
+          </div>
+          <div id="padelCourtTagButtons" class="row" style="gap:6px;"></div>
+          <div id="padelCourtEditorPanel" class="hidden" style="border-top:1px solid var(--border-subtle);padding-top:8px;display:flex;flex-direction:column;gap:6px;">
+            <div class="between">
+              <span style="font-size:10px;color:var(--text-muted);">Bearbeiten / Sortieren / Löschen</span>
+              <button id="padelCourtRestoreDefaultsBtn" type="button" class="pill" style="padding:3px 8px;font-size:10px;font-weight:700;">Standard</button>
+            </div>
+            <div class="row" style="gap:6px;">
+              <input id="newPadelCourtTagInput" type="text" placeholder="Neuer Court-Tag (z. B. Center Court)" class="input-field" style="flex:1;min-width:0;" />
+              <button id="padelCourtTagAddBtn" type="button" class="copper-btn" style="padding:7px 12px;font-size:12px;">+</button>
+            </div>
+            <div id="padelCourtEditorList" style="display:flex;flex-direction:column;gap:5px;"></div>
+            <div class="between" style="padding-top:4px;border-top:1px solid rgba(255,255,255,0.06);">
+              <span id="padelCourtSaveStatus" style="font-size:11px;font-weight:800;color:#34d399;"></span>
+              <button id="padelCourtSaveBtn" type="button" class="copper-btn" style="padding:7px 13px;font-size:11px;">Änderungen speichern</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="padelDateInput" class="field-label">Datum</label>
+            <input id="padelDateInput" type="date" class="input-field" />
+          </div>
+          <div>
+            <label for="padelDurationInput" class="field-label">Dauer (min)</label>
+            <input id="padelDurationInput" type="number" min="10" max="360" value="90" class="input-field tabular" />
+          </div>
+        </div>
+        <div class="row" style="gap:5px;">
+          <span style="font-size:11px;color:var(--text-muted);">Rating:</span>
+          <button type="button" data-padel-rating="1" class="pill padel-rating-btn" style="width:28px;height:28px;font-size:12px;font-weight:700;">1</button>
+          <button type="button" data-padel-rating="2" class="pill padel-rating-btn" style="width:28px;height:28px;font-size:12px;font-weight:700;">2</button>
+          <button type="button" data-padel-rating="3" class="pill padel-rating-btn" style="width:28px;height:28px;font-size:12px;font-weight:700;">3</button>
+          <button type="button" data-padel-rating="4" class="pill padel-rating-btn active-pill" style="width:28px;height:28px;font-size:12px;">4</button>
+          <button type="button" data-padel-rating="5" class="pill padel-rating-btn" style="width:28px;height:28px;font-size:12px;font-weight:700;">5</button>
+        </div>
+        <input id="padelNotesInput" type="text" placeholder="Notizen (z. B. Match-Ergebnis, Partner)" class="input-field" />
+        <div class="row" style="gap:10px;">
+          <button id="padelSaveBtn" type="submit" class="copper-btn" style="padding:11px 22px;font-size:13px;letter-spacing:0.01em;">Padelmatch speichern</button>
+          <span style="font-size:11px;color:var(--text-muted);">Session inkl. Court-Tags &amp; Rating speichern</span>
+        </div>
+      </form>
+      <div id="padelList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </section>
+
+    <!-- TAB 6: FOKUS -->
+    <section id="tab-fokus" class="tab-panel hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="grid-2">
+        <div class="glass-card" style="padding:20px;display:flex;flex-direction:column;gap:14px;">
+          <div class="between">
+            <h2 style="margin:0;font-size:16px;font-weight:900;">Fokus-Timer</h2>
+            <span id="focusSessionsCount" class="tabular" style="font-size:12px;font-weight:800;color:#fbbf24;">0 Sessions</span>
+          </div>
+          <div id="timerDisplay" class="tabular" style="font-size:48px;font-weight:900;letter-spacing:-0.03em;">25:00</div>
+          <div class="row">
+            <button id="timerStartBtn" type="button" class="copper-btn" style="padding:9px 16px;font-size:12px;">Start</button>
+            <button id="timerPauseBtn" type="button" class="pill" style="padding:9px 15px;font-size:12px;font-weight:700;">Pause</button>
+            <button id="timerResetBtn" type="button" class="pill" style="padding:9px 15px;font-size:12px;font-weight:700;">Reset</button>
+          </div>
+        </div>
+        <div class="glass-card" style="padding:20px;display:flex;flex-direction:column;gap:12px;">
+          <h2 style="margin:0;font-size:16px;font-weight:900;">Projekt-Meilensteine</h2>
+          <div class="row" style="gap:6px;">
+            <input id="newMilestoneInput" type="text" placeholder="Neuer Meilenstein..." class="input-field" style="flex:1;min-width:0;" />
+            <button id="addMilestoneBtn" type="button" class="copper-btn" style="padding:9px 14px;font-size:12px;">+</button>
+          </div>
+          <div id="milestoneList" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Backup Modal -->
+  <div id="backupModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="JSON Backup & Restore">
+    <div class="glass-card" style="width:100%;max-width:640px;padding:20px;display:flex;flex-direction:column;gap:12px;border-color:rgba(251,191,36,0.35);">
+      <div class="between">
+        <h3 style="margin:0;font-size:16px;font-weight:900;">JSON Backup &amp; Restore (v2.3 · schemaVersion 2)</h3>
+        <button id="closeBackupBtn" type="button" class="pill" style="padding:5px 10px;font-size:12px;font-weight:800;">✕</button>
+      </div>
+      <div class="row">
+        <button id="exportJsonBtn" type="button" class="copper-btn" style="padding:8px 14px;font-size:12px;">Exportieren</button>
+        <button id="copyJsonBtn" type="button" class="pill" style="padding:8px 14px;font-size:12px;font-weight:700;">Kopieren</button>
+        <label class="pill" style="padding:8px 14px;font-size:12px;font-weight:700;">
+          Datei laden
+          <input id="importFileInput" type="file" accept=".json,application/json" class="hidden" />
+        </label>
+      </div>
+      <textarea id="backupTextarea" rows="8" class="input-field" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;"></textarea>
+      <div id="importDiffBox" class="sub-box hidden" style="font-size:12px;color:#e4e4e7;display:flex;flex-direction:column;gap:4px;"></div>
+      <div class="row" style="justify-content:flex-end;">
+        <button id="applyImportBtn" type="button" disabled class="copper-btn" style="padding:9px 16px;font-size:12px;">Import anwenden</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toastBox" class="toast-box hidden"></div>
+
+  <script>
+    (() => {
+      const APP_VERSION = '2.3';
+      const SCHEMA_VERSION = 2;
+      const STORAGE_KEY = 'life_dashboard_v2_state';
+      const LEGACY_KEYS = ['life_dashboard_v1_state', 'life_dashboard_state'];
+
+      const byId = id => document.getElementById(id);
+
+      let toastTimer = null;
+      function toast(msg) {
+        const box = byId('toastBox');
+        if (!box) return;
+        box.textContent = msg;
+        box.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => box.classList.add('hidden'), 2400);
+      }
+
+      function showErrorBanner(msg) {
+        const banner = byId('globalErrorBanner');
+        const text = byId('globalErrorText');
+        if (text) text.textContent = `Fehler: ${msg}`;
+        if (banner) banner.classList.remove('hidden');
+      }
+
+      window.addEventListener('error', event => {
+        const msg = event?.message || 'Unbekannter Script-Fehler';
+        showErrorBanner(msg);
+      });
+      window.addEventListener('unhandledrejection', event => {
+        const reason = event?.reason?.message || String(event?.reason || 'Unbehandelte Promise-Ablehnung');
+        showErrorBanner(reason);
+      });
+
+      const dismissErrorBtn = byId('dismissErrorBtn');
+      if (dismissErrorBtn) {
+        dismissErrorBtn.addEventListener('click', () => {
+          const banner = byId('globalErrorBanner');
+          if (banner) banner.classList.add('hidden');
+        });
+      }
+
+      const DEFAULT_PROTEIN_PRESETS = [
+        { id: 'p_shake', name: 'Eiweiß-Shake', grams: 30 },
+        { id: 'p_quark', name: 'Magerquark 250 g', grams: 30 },
+        { id: 'p_cottage', name: 'Körniger Frischkäse', grams: 24 },
+        { id: 'p_eggs', name: 'Eier (3 Stück)', grams: 19 },
+        { id: 'p_meat', name: 'Hähnchen / Fisch', grams: 40 }
+      ];
+
+      const DEFAULT_SUPPLEMENTS = [
+        { id: 's_creatine', name: 'Kreatin', dose: '5 g' },
+        { id: 's_vitd', name: 'Vitamin D3', dose: '4000 IE' },
+        { id: 's_omega', name: 'Omega-3', dose: '2 g' },
+        { id: 's_mag', name: 'Magnesium', dose: '300 mg' },
+        { id: 's_elyte', name: 'Elektrolyte', dose: '1 Stick' }
+      ];
+
+      const DEFAULT_KITE_TAGS = ['Flachwasser', 'Kabbel', 'Böig', 'Upwind/Halsen'];
+      const DEFAULT_KITE_WIND_TAGS = ['8–11 kn', '12–15 kn', '16–20 kn', '21–25 kn', '26+ kn'];
+      const DEFAULT_KITE_SPOT_TAGS = ['Fehmarn / Gold', 'Pelzerhaken', 'Dahme', 'Heiligenhafen', 'Poel'];
+      const DEFAULT_KITE_WEATHER_TAGS = ['Sonne', 'Wolken', 'Böig', 'Regen', 'Kalt', 'Mild'];
+      const DEFAULT_KITE_GEAR_TAGS = ['12 m² Nexus', '9 m² Nexus', '140 cm Twin-Tip', '155 cm SU-2 Bigfoot'];
+      const DEFAULT_PADEL_COURT_TAGS = ['Indoor', 'Outdoor', 'Panoramaglas', 'Sand', 'Einzel'];
+
+      const DEFAULT_WORKOUT_SUBCATEGORIES = {
+        Kraft: ['Push', 'Pull', 'Legs', 'Oberkörper', 'Core'],
+        Cardio: ['Zone 2', 'Laufen', 'Rad', 'HIIT'],
+        Stretch: ['Mobility', 'Hüfte & BWS', 'Yoga', 'Cooldown']
+      };
+
+      const DEFAULT_WORKOUT_PLANS = [
+        { id: 'plan_push', type: 'Kraft', subcategory: 'Push', title: 'Push', duration: 50, intensity: 4, load: '80' },
+        { id: 'plan_z2', type: 'Cardio', subcategory: 'Zone 2', title: 'Zone 2', duration: 45, intensity: 3, load: '' }
+      ];
+
+      const DEFAULT_MILESTONES = [
+        { id: 'm_1', title: 'Dashboard-Routine 7 Tage halten', done: false },
+        { id: 'm_2', title: 'Kite-Spots & Gear pflegen', done: false }
+      ];
+
+      function todayISO() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function nowTimeLabel() {
+        const d = new Date();
+        return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      }
+
+      function clamp(val, min, max, fallback) {
+        const n = Number(val);
+        if (!Number.isFinite(n)) return fallback;
+        return Math.min(max, Math.max(min, n));
+      }
+
+      function esc(str) {
+        return String(str ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      }
+
+      function normalizeTags(list, fallback) {
+        if (!Array.isArray(list) || !list.length) return [...fallback];
+        const cleaned = Array.from(new Set(list.map(t => String(t ?? '').trim()).filter(Boolean)));
+        return cleaned.length ? cleaned : [...fallback];
+      }
+
+      function normalizeProteinPresets(list) {
+        if (!Array.isArray(list) || !list.length) return DEFAULT_PROTEIN_PRESETS.map(x => ({ ...x }));
+        return list.map((item, i) => ({
+          id: String(item?.id || `p_${i}`),
+          name: String(item?.name || 'Preset').trim() || 'Preset',
+          grams: clamp(item?.grams, 1, 200, 25)
+        }));
+      }
+
+      function normalizeSupplements(list) {
+        if (!Array.isArray(list) || !list.length) return DEFAULT_SUPPLEMENTS.map(x => ({ ...x }));
+        return list.map((item, i) => ({
+          id: String(item?.id || `s_${i}`),
+          name: String(item?.name || 'Supplement').trim() || 'Supplement',
+          dose: String(item?.dose || '').trim()
+        }));
+      }
+
+      function formatWorkoutLoad(rawLoad) {
+        const clean = String(rawLoad ?? '').trim();
+        if (!clean) return '';
+        const withoutParens = clean.replace(/^\(|\)$/g, '').trim();
+        if (!withoutParens) return '';
+        const normalized = withoutParens.replace(/\s*kg\s*$/i, '').trim() || withoutParens;
+        return `(${normalized} kg)`;
+      }
+
+      function defaultState() {
+        const today = todayISO();
+        return {
+          schemaVersion: SCHEMA_VERSION,
+          appVersion: APP_VERSION,
+          activeTab: 'heute',
+          hydration: { date: today, amount: 0, goal: 2500, history: [] },
+          protein: { date: today, goal: 150, presets: DEFAULT_PROTEIN_PRESETS.map(x => ({ ...x })), logs: [] },
+          supplements: DEFAULT_SUPPLEMENTS.map(x => ({ ...x })),
+          supplementChecks: { date: today, doneIds: [], undoStack: [] },
+          focus: { secondsLeft: 25 * 60, running: false, sessionsToday: 0, date: today },
+          workouts: [],
+          workoutSubcategories: {
+            Kraft: [...DEFAULT_WORKOUT_SUBCATEGORIES.Kraft],
+            Cardio: [...DEFAULT_WORKOUT_SUBCATEGORIES.Cardio],
+            Stretch: [...DEFAULT_WORKOUT_SUBCATEGORIES.Stretch]
+          },
+          workoutPlans: DEFAULT_WORKOUT_PLANS.map(x => ({ ...x })),
+          kiteTags: [...DEFAULT_KITE_TAGS],
+          kiteWindTags: [...DEFAULT_KITE_WIND_TAGS],
+          kiteSpotTags: [...DEFAULT_KITE_SPOT_TAGS],
+          kiteWeatherTags: [...DEFAULT_KITE_WEATHER_TAGS],
+          kiteGearTags: [...DEFAULT_KITE_GEAR_TAGS],
+          kiteSessions: [],
+          padelCourtTags: [...DEFAULT_PADEL_COURT_TAGS],
+          padelSessions: [],
+          milestones: DEFAULT_MILESTONES.map(x => ({ ...x }))
+        };
+      }
+
+      function readStorage(key) {
+        try { return localStorage.getItem(key); } catch (_) { return null; }
+      }
+
+      function writeStorage(key, value) {
+        try { localStorage.setItem(key, value); return true; } catch (_) { return false; }
+      }
+
+      function hydrateState(raw) {
+        const base = defaultState();
+        if (!raw || typeof raw !== 'object') return base;
+        const today = todayISO();
+        const h = raw.hydration || {};
+        const p = raw.protein || {};
+        const sc = raw.supplementChecks || {};
+        const f = raw.focus || {};
+        const sub = raw.workoutSubcategories || {};
+
+        return {
+          schemaVersion: SCHEMA_VERSION,
+          appVersion: APP_VERSION,
+          activeTab: ['heute', 'sport', 'training', 'kite', 'padel', 'fokus'].includes(raw.activeTab) ? raw.activeTab : 'heute',
+          hydration: {
+            date: today,
+            amount: h.date === today ? clamp(h.amount, 0, 12000, 0) : 0,
+            goal: clamp(Math.round((Number(h.goal) || 2500) / 250) * 250, 500, 6000, 2500),
+            history: h.date === today && Array.isArray(h.history) ? h.history.map(Number).filter(Number.isFinite) : []
+          },
+          protein: {
+            date: today,
+            goal: clamp(p.goal, 50, 400, 150),
+            presets: normalizeProteinPresets(p.presets),
+            logs: p.date === today && Array.isArray(p.logs) ? p.logs : []
+          },
+          supplements: normalizeSupplements(raw.supplements),
+          supplementChecks: {
+            date: today,
+            doneIds: sc.date === today && Array.isArray(sc.doneIds) ? sc.doneIds.map(String) : [],
+            undoStack: sc.date === today && Array.isArray(sc.undoStack) ? sc.undoStack : []
+          },
+          focus: {
+            secondsLeft: clamp(f.secondsLeft, 0, 3600, 25 * 60),
+            running: false,
+            sessionsToday: f.date === today ? clamp(f.sessionsToday, 0, 99, 0) : 0,
+            date: today
+          },
+          workouts: Array.isArray(raw.workouts) ? raw.workouts : [],
+          workoutSubcategories: {
+            Kraft: normalizeTags(sub.Kraft, DEFAULT_WORKOUT_SUBCATEGORIES.Kraft),
+            Cardio: normalizeTags(sub.Cardio, DEFAULT_WORKOUT_SUBCATEGORIES.Cardio),
+            Stretch: normalizeTags(sub.Stretch, DEFAULT_WORKOUT_SUBCATEGORIES.Stretch)
+          },
+          workoutPlans: Array.isArray(raw.workoutPlans) ? raw.workoutPlans : DEFAULT_WORKOUT_PLANS.map(x => ({ ...x })),
+          kiteTags: normalizeTags(raw.kiteTags, DEFAULT_KITE_TAGS),
+          kiteWindTags: normalizeTags(raw.kiteWindTags, DEFAULT_KITE_WIND_TAGS),
+          kiteSpotTags: normalizeTags(raw.kiteSpotTags, DEFAULT_KITE_SPOT_TAGS),
+          kiteWeatherTags: normalizeTags(raw.kiteWeatherTags, DEFAULT_KITE_WEATHER_TAGS),
+          kiteGearTags: normalizeTags(raw.kiteGearTags, DEFAULT_KITE_GEAR_TAGS),
+          kiteSessions: Array.isArray(raw.kiteSessions) ? raw.kiteSessions : [],
+          padelCourtTags: normalizeTags(raw.padelCourtTags, DEFAULT_PADEL_COURT_TAGS),
+          padelSessions: Array.isArray(raw.padelSessions) ? raw.padelSessions : [],
+          milestones: Array.isArray(raw.milestones) ? raw.milestones : DEFAULT_MILESTONES.map(x => ({ ...x }))
+        };
+      }
+
+      function loadInitialState() {
+        const rawMain = readStorage(STORAGE_KEY);
+        if (rawMain) {
+          try { return hydrateState(JSON.parse(rawMain)); } catch (_) { /* fallback */ }
+        }
+        for (const legacyKey of LEGACY_KEYS) {
+          const rawLegacy = readStorage(legacyKey);
+          if (rawLegacy) {
+            try {
+              const migrated = hydrateState(JSON.parse(rawLegacy));
+              writeStorage(STORAGE_KEY, JSON.stringify(migrated));
+              return migrated;
+            } catch (_) { /* continue */ }
+          }
+        }
+        return defaultState();
+      }
+
+      let state = loadInitialState();
+
+      function saveState() {
+        state.schemaVersion = SCHEMA_VERSION;
+        state.appVersion = APP_VERSION;
+        state.hydration.goal = clamp(Math.round((Number(state.hydration.goal) || 2500) / 250) * 250, 500, 6000, 2500);
+        state.protein.goal = clamp(state.protein.goal, 50, 400, 150);
+        state.protein.presets = normalizeProteinPresets(state.protein.presets);
+        state.supplements = normalizeSupplements(state.supplements);
+        state.workoutSubcategories = {
+          Kraft: normalizeTags(state.workoutSubcategories?.Kraft, DEFAULT_WORKOUT_SUBCATEGORIES.Kraft),
+          Cardio: normalizeTags(state.workoutSubcategories?.Cardio, DEFAULT_WORKOUT_SUBCATEGORIES.Cardio),
+          Stretch: normalizeTags(state.workoutSubcategories?.Stretch, DEFAULT_WORKOUT_SUBCATEGORIES.Stretch)
+        };
+        state.kiteTags = normalizeTags(state.kiteTags, DEFAULT_KITE_TAGS);
+        state.kiteWindTags = normalizeTags(state.kiteWindTags, DEFAULT_KITE_WIND_TAGS);
+        state.kiteSpotTags = normalizeTags(state.kiteSpotTags, DEFAULT_KITE_SPOT_TAGS);
+        state.kiteWeatherTags = normalizeTags(state.kiteWeatherTags, DEFAULT_KITE_WEATHER_TAGS);
+        state.kiteGearTags = normalizeTags(state.kiteGearTags, DEFAULT_KITE_GEAR_TAGS);
+        state.padelCourtTags = normalizeTags(state.padelCourtTags, DEFAULT_PADEL_COURT_TAGS);
+        return writeStorage(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      // UI State
+      let proteinEditMode = false;
+      let suppEditMode = false;
+      let workoutSubcatEditMode = false;
+      let kiteSpotEditMode = false;
+      let kiteWindEditMode = false;
+      let kiteTagsEditMode = false;
+      let kiteWeatherEditMode = false;
+      let kiteGearEditMode = false;
+      let padelCourtEditMode = false;
+
+      let workoutType = 'Kraft';
+      let selectedWorkoutSubcat = '';
+      let workoutIntensity = 3;
+      let kiteIntensity = 3;
+      let kiteRating = 4;
+      let padelRating = 4;
+
+      let selectedKiteSpotTag = '';
+      const selectedKiteWindTags = new Set();
+      const selectedKiteTags = new Set();
+      const selectedKiteWeatherTags = new Set();
+      const selectedKiteGearTags = new Set();
+      const selectedPadelCourtTags = new Set();
+
+      let pendingImport = null;
+      let timerInterval = null;
+
+      function moveItem(arr, index, delta) {
+        const target = index + delta;
+        if (index < 0 || target < 0 || index >= arr.length || target >= arr.length) return;
+        const [item] = arr.splice(index, 1);
+        arr.splice(target, 0, item);
+      }
+
+      function getAllSessions() {
+        return [
+          ...(state.workouts || []).map(x => ({ ...x, sport: x.type || 'Training', label: x.subcategory || x.type || 'Training' })),
+          ...(state.kiteSessions || []).map(x => ({ ...x, sport: 'Kite', label: x.spot || 'Kite' })),
+          ...(state.padelSessions || []).map(x => ({ ...x, sport: 'Padel', label: x.court || 'Padel', intensity: x.rating || 3 }))
+        ].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+      }
+
+      function computeStreak() {
+        const dates = new Set(getAllSessions().map(s => s.date).filter(Boolean));
+        let streak = 0;
+        const cursor = new Date();
+        for (let i = 0; i < 365; i++) {
+          const iso = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, '0')}-${String(cursor.getDate()).padStart(2, '0')}`;
+          if (dates.has(iso)) {
+            streak++;
+            cursor.setDate(cursor.getDate() - 1);
+          } else if (i === 0) {
+            cursor.setDate(cursor.getDate() - 1);
+          } else {
+            break;
+          }
+        }
+        return streak;
+      }
+
+      function renderHeader() {
+        const now = new Date();
+        const dateEl = byId('headerDateLabel');
+        if (dateEl) dateEl.textContent = now.toLocaleDateString('de-DE', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+        const streak = computeStreak();
+        const daysEl = byId('streakDays');
+        const flamesEl = byId('streakFlames');
+        if (daysEl) daysEl.textContent = `${streak}d`;
+        if (flamesEl) flamesEl.textContent = streak >= 7 ? '🔥🔥🔥' : streak >= 3 ? '🔥🔥' : '🔥';
+      }
+
+      function switchTab(tab) {
+        state.activeTab = ['heute', 'sport', 'training', 'kite', 'padel', 'fokus'].includes(tab) ? tab : 'heute';
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.classList.toggle('active-pill', btn.dataset.tab === state.activeTab);
+        });
+        document.querySelectorAll('.tab-panel').forEach(panel => {
+          panel.classList.toggle('hidden', panel.id !== `tab-${state.activeTab}`);
+        });
+        saveState();
+        renderActiveTab();
+      }
+
+      function renderToday() {
+        const h = state.hydration;
+        const hPct = Math.min(100, Math.round((h.amount / Math.max(500, h.goal)) * 100));
+        byId('hydrationAmount').textContent = `${h.amount} ml`;
+        byId('hydrationGoalLabel').textContent = `Ziel ${h.goal} ml`;
+        byId('hydrationPct').textContent = `${hPct}%`;
+        byId('hydrationBar').style.width = `${hPct}%`;
+
+        const p = state.protein;
+        const pTotal = (p.logs || []).reduce((sum, x) => sum + Number(x.grams || 0), 0);
+        const pPct = Math.min(100, Math.round((pTotal / Math.max(1, p.goal)) * 100));
+        byId('proteinTotal').textContent = `${pTotal} g`;
+        byId('proteinGoalLabel').textContent = `Ziel ${p.goal} g`;
+        byId('proteinBar').style.width = `${pPct}%`;
+        byId('proteinEditToggle').textContent = proteinEditMode ? 'Fertig' : 'Bearbeiten';
+        byId('proteinEditor').classList.toggle('hidden', !proteinEditMode);
+        byId('proteinGoalInput').value = p.goal;
+
+        byId('proteinPresets').innerHTML = p.presets.map(pr => `
+          <button type="button" data-add-protein="${esc(pr.id)}" class="pill" style="padding:5px 10px;font-size:11px;font-weight:700;color:#fef3c7;">
+            ${esc(pr.name)} <span style="color:#fbbf24;">+${pr.grams}g</span>
+          </button>
+        `).join('');
+
+        byId('proteinPresetList').innerHTML = p.presets.map((pr, i) => `
+          <div class="between" style="gap:5px;font-size:11px;">
+            <input type="text" data-edit-preset-name="${i}" value="${esc(pr.name)}" class="input-field" style="flex:1;min-width:90px;padding:4px 7px;font-size:11px;" />
+            <input type="number" min="1" max="200" data-edit-preset-grams="${i}" value="${pr.grams}" class="input-field tabular" style="width:54px;padding:4px 6px;font-size:11px;" />
+            <button type="button" data-move-preset="${i}:-1" class="pill" style="padding:4px 7px;font-size:10px;">↑</button>
+            <button type="button" data-move-preset="${i}:1" class="pill" style="padding:4px 7px;font-size:10px;">↓</button>
+            <button type="button" data-del-preset="${i}" class="pill" style="padding:4px 7px;font-size:10px;color:#fda4af;">✕</button>
+          </div>
+        `).join('');
+
+        byId('proteinLog').innerHTML = (p.logs || []).slice(0, 8).map(l => `
+          <div class="between"><span>${esc(l.label)} <span style="opacity:0.65;">${esc(l.time || '')}</span></span><span class="tabular" style="color:#fde68a;font-weight:700;">+${l.grams}g</span></div>
+        `).join('');
+
+        const doneSet = new Set(state.supplementChecks.doneIds || []);
+        const totalSupp = state.supplements.length;
+        const doneCount = state.supplements.filter(s => doneSet.has(s.id)).length;
+        const sPct = totalSupp ? Math.round((doneCount / totalSupp) * 100) : 0;
+        byId('suppProgressLabel').textContent = `${doneCount} / ${totalSupp} erledigt`;
+        byId('suppPct').textContent = `${sPct}%`;
+        byId('suppBar').style.width = `${sPct}%`;
+        byId('suppEditToggle').textContent = suppEditMode ? 'Fertig' : 'Bearbeiten';
+        byId('suppEditor').classList.toggle('hidden', !suppEditMode);
+
+        byId('suppList').innerHTML = state.supplements.map(s => {
+          const checked = doneSet.has(s.id);
+          return `
+            <button type="button" data-toggle-supp="${esc(s.id)}" class="pill between" style="width:100%;padding:8px 12px;font-size:12px;${checked ? 'background:rgba(52,211,153,0.16);border-color:rgba(52,211,153,0.45);color:#a7f3d0;' : ''}">
+              <span style="font-weight:700;">${checked ? '✓ ' : ''}${esc(s.name)}</span>
+              <span style="font-size:11px;color:var(--text-muted);">${esc(s.dose)}</span>
+            </button>
+          `;
+        }).join('');
+
+        byId('suppEditorList').innerHTML = state.supplements.map((s, i) => `
+          <div class="between" style="gap:5px;font-size:11px;">
+            <input type="text" data-edit-supp-name="${i}" value="${esc(s.name)}" class="input-field" style="flex:1;min-width:90px;padding:4px 7px;font-size:11px;" />
+            <input type="text" data-edit-supp-dose="${i}" value="${esc(s.dose)}" class="input-field" style="width:68px;padding:4px 6px;font-size:11px;" />
+            <button type="button" data-move-supp="${i}:-1" class="pill" style="padding:4px 7px;font-size:10px;">↑</button>
+            <button type="button" data-move-supp="${i}:1" class="pill" style="padding:4px 7px;font-size:10px;">↓</button>
+            <button type="button" data-del-supp="${i}" class="pill" style="padding:4px 7px;font-size:10px;color:#fda4af;">✕</button>
+          </div>
+        `).join('');
+
+        const cutoff = new Date();
+        cutoff.setDate(cutoff.getDate() - 6);
+        const cutoffISO = `${cutoff.getFullYear()}-${String(cutoff.getMonth() + 1).padStart(2, '0')}-${String(cutoff.getDate()).padStart(2, '0')}`;
+        const recent = getAllSessions().filter(s => (s.date || '') >= cutoffISO);
+        const activeDays = new Set(recent.map(s => s.date)).size;
+        const totalMin = recent.reduce((acc, s) => acc + Number(s.duration || 0), 0);
+        const avgInt = recent.length ? recent.reduce((acc, s) => acc + Number(s.intensity || 3), 0) / recent.length : 0;
+
+        const circ = 2 * Math.PI * 34;
+        const ratio = Math.min(1, activeDays / 4);
+        byId('weekRingCircle').setAttribute('stroke-dashoffset', String(circ * (1 - ratio)));
+        byId('weekRingTitle').textContent = `${activeDays} / 4 aktive Tage`;
+        byId('weekRingSub').textContent = `${totalMin} min Gesamtvolumen`;
+
+        const badge = byId('deloadBadge');
+        const text = byId('deloadText');
+        if (!recent.length) {
+          badge.textContent = 'Bereit';
+          badge.style.background = 'rgba(52,211,153,0.16)';
+          badge.style.color = '#6ee7b7';
+          text.textContent = 'Noch keine Sessions im 7-Tage-Fenster.';
+        } else if (avgInt >= 4.2 || totalMin >= 540) {
+          badge.textContent = 'Deload prüfen';
+          badge.style.background = 'rgba(245,158,11,0.22)';
+          badge.style.color = '#fde68a';
+          text.textContent = `Hohe Last (Ø Intensität ${avgInt.toFixed(1)}, ${totalMin} min). Mobility oder Pause einplanen.`;
+        } else {
+          badge.textContent = 'Im Sweet Spot';
+          badge.style.background = 'rgba(52,211,153,0.16)';
+          badge.style.color = '#6ee7b7';
+          text.textContent = `Ausgewogenes 7-Tage-Fenster (Ø Intensität ${avgInt.toFixed(1)}, ${totalMin} min).`;
+        }
+      }
+
+      function renderSport() {
+        const days = [];
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date();
+          d.setDate(d.getDate() - i);
+          days.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`);
+        }
+        const wMin = (state.workouts || []).reduce((a, b) => a + Number(b.duration || 0), 0);
+        const kMin = (state.kiteSessions || []).reduce((a, b) => a + Number(b.duration || 0), 0);
+        const pMin = (state.padelSessions || []).reduce((a, b) => a + Number(b.duration || 0), 0);
+        const sumMin = Math.max(1, wMin + kMin + pMin);
+
+        byId('sportSummaryChips').innerHTML = `
+          <span class="chip" style="background:rgba(245,158,11,0.16);color:#fde68a;">Training ${wMin}m</span>
+          <span class="chip" style="background:rgba(56,189,248,0.16);color:#7dd3fc;">Kite ${kMin}m</span>
+          <span class="chip" style="background:rgba(52,211,153,0.16);color:#6ee7b7;">Padel ${pMin}m</span>
+        `;
+        byId('sportBalanceLabel').textContent = `${wMin}m / ${kMin}m / ${pMin}m`;
+        byId('sportBalanceBar').innerHTML = `
+          <div style="width:${(wMin / sumMin) * 100}%;background:#f59e0b;"></div>
+          <div style="width:${(kMin / sumMin) * 100}%;background:#38bdf8;"></div>
+          <div style="width:${(pMin / sumMin) * 100}%;background:#34d399;"></div>
+        `;
+
+        const svg = byId('sportOverviewSvg');
+        const maxVal = Math.max(60, ...days.map(iso =>
+          (state.workouts || []).filter(x => x.date === iso).reduce((a, b) => a + Number(b.duration || 0), 0) +
+          (state.kiteSessions || []).filter(x => x.date === iso).reduce((a, b) => a + Number(b.duration || 0), 0) +
+          (state.padelSessions || []).filter(x => x.date === iso).reduce((a, b) => a + Number(b.duration || 0), 0)
+        ));
+        const colW = 72;
+        svg.innerHTML = days.map((iso, idx) => {
+          const x = 36 + idx * 84;
+          const wm = (state.workouts || []).filter(b => b.date === iso).reduce((a, b) => a + Number(b.duration || 0), 0);
+          const km = (state.kiteSessions || []).filter(b => b.date === iso).reduce((a, b) => a + Number(b.duration || 0), 0);
+          const pm = (state.padelSessions || []).filter(b => b.date === iso).reduce((a, b) => a + Number(b.duration || 0), 0);
+          const hW = (wm / maxVal) * 128;
+          const hK = (km / maxVal) * 128;
+          const hP = (pm / maxVal) * 128;
+          const yP = 156 - hP;
+          const yK = yP - hK;
+          const yW = yK - hW;
+          return `
+            <rect x="${x}" y="${yW}" width="${colW}" height="${hW}" rx="4" fill="#f59e0b" />
+            <rect x="${x}" y="${yK}" width="${colW}" height="${hK}" rx="4" fill="#38bdf8" />
+            <rect x="${x}" y="${yP}" width="${colW}" height="${hP}" rx="4" fill="#34d399" />
+            <text x="${x + colW / 2}" y="178" text-anchor="middle" fill="#a1a1aa" font-size="11">${iso.slice(5)}</text>
+          `;
+        }).join('');
+
+        const all = getAllSessions().slice(0, 12);
+        byId('sportRecentCount').textContent = `${all.length} Einträge`;
+        byId('sportRecentList').innerHTML = all.map(s => `
+          <div class="sub-box between" style="gap:10px;">
+            <div style="min-width:0;">
+              <div class="row" style="gap:6px;">
+                <span class="chip" style="background:rgba(245,158,11,0.16);color:#fde68a;">${esc(s.sport)}</span>
+                <span style="font-size:12px;font-weight:800;">${esc(s.label)}</span>
+                ${s.load ? `<span class="tabular" style="font-size:11px;color:#fde68a;">${esc(formatWorkoutLoad(s.load))}</span>` : ''}
+                <span class="tabular" style="font-size:11px;color:var(--text-muted);">${esc(s.date)} · ${s.duration} min</span>
+              </div>
+            </div>
+            <button type="button" data-dup-sport="${esc(s.sport)}:${esc(s.id)}" class="pill" style="padding:5px 10px;font-size:11px;font-weight:700;color:#fde68a;">Duplizieren</button>
+          </div>
+        `).join('') || '<p style="margin:0;font-size:12px;color:var(--text-muted);">Noch keine Sessions vorhanden.</p>';
+      }
+
+      function renderWorkouts() {
+        document.querySelectorAll('.wtype-btn').forEach(b => b.classList.toggle('active-pill', b.dataset.wtype === workoutType));
+        document.querySelectorAll('.wint-btn').forEach(b => b.classList.toggle('active-pill', Number(b.dataset.wint) === workoutIntensity));
+
+        const subcats = normalizeTags(state.workoutSubcategories?.[workoutType], DEFAULT_WORKOUT_SUBCATEGORIES[workoutType]);
+        if (selectedWorkoutSubcat && !subcats.includes(selectedWorkoutSubcat)) selectedWorkoutSubcat = '';
+        byId('workoutSubcatTitle').textContent = `${workoutType}-Unterkategorien`;
+        byId('workoutSubcatEditToggle').textContent = workoutSubcatEditMode ? 'Fertig' : 'Kategorien bearbeiten';
+        byId('workoutSubcatEditorPanel').classList.toggle('hidden', !workoutSubcatEditMode);
+        byId('workoutSubcatButtons').innerHTML = subcats.map(sc => `
+          <button type="button" data-wsubcat="${esc(sc)}" class="pill ${selectedWorkoutSubcat === sc ? 'active-pill' : ''}" style="padding:5px 10px;font-size:11px;font-weight:700;">${esc(sc)}</button>
+        `).join('');
+        byId('workoutSubcatEditorList').innerHTML = subcats.map((sc, i) => `
+          <div class="between" style="gap:5px;">
+            <input data-edit-wsubcat-index="${i}" type="text" value="${esc(sc)}" class="input-field" style="flex:1;min-width:0;padding:5px 8px;" />
+            <button data-move-wsubcat="${i}:-1" type="button" class="pill" style="padding:4px 7px;font-size:10px;">↑</button>
+            <button data-move-wsubcat="${i}:1" type="button" class="pill" style="padding:4px 7px;font-size:10px;">↓</button>
+            <button data-del-wsubcat="${i}" type="button" class="pill" style="padding:4px 7px;font-size:10px;color:#fda4af;">✕</button>
+          </div>
+        `).join('');
+
+        const plans = state.workoutPlans || [];
+        byId('workoutPlanCount').textContent = `${plans.length} ${plans.length === 1 ? 'Plan' : 'Pläne'}`;
+        byId('workoutPlanList').innerHTML = plans.map(pl => `
+          <div class="sub-box between" style="gap:8px;">
+            <div style="min-width:0;">
+              <div class="row" style="gap:6px;">
+                <span class="chip" style="background:rgba(245,158,11,0.16);color:#fde68a;">${esc(pl.type)}</span>
+                ${pl.subcategory ? `<span class="chip" style="background:rgba(255,255,255,0.08);color:#e4e4e7;">${esc(pl.subcategory)}</span>` : ''}
+                <span style="font-size:12px;font-weight:800;">${esc(pl.title || pl.subcategory || pl.type)}</span>
+              </div>
+              <div class="tabular" style="font-size:11px;color:var(--text-muted);margin-top:3px;">${pl.duration} min · Int ${pl.intensity}/5${pl.load ? ` · ${esc(formatWorkoutLoad(pl.load))}` : ''}</div>
+            </div>
+            <div class="row" style="gap:5px;">
+              <button type="button" data-apply-plan="${esc(pl.id)}" class="copper-btn" style="padding:5px 10px;font-size:11px;">Laden</button>
+              <button type="button" data-del-plan="${esc(pl.id)}" class="pill" style="padding:5px 8px;font-size:11px;color:#fda4af;">✕</button>
+            </div>
+          </div>
+        `).join('') || '<p style="margin:0;font-size:12px;color:var(--text-muted);">Noch keine Trainingspläne gespeichert.</p>';
+
+        byId('workoutList').innerHTML = (state.workouts || []).map(w => `
+          <div class="glass-card between" style="padding:14px 16px;gap:10px;">
+            <div style="min-width:0;">
+              <div class="row" style="gap:6px;">
+                <span class="chip" style="background:rgba(245,158,11,0.16);color:#fde68a;">${esc(w.type)}</span>
+                ${w.subcategory ? `<span class="chip" style="background:rgba(255,255,255,0.08);color:#e4e4e7;">${esc(w.subcategory)}</span>` : ''}
+                ${w.load ? `<span class="tabular" style="font-size:12px;font-weight:800;color:#fde68a;">${esc(formatWorkoutLoad(w.load))}</span>` : ''}
+                <span class="tabular" style="font-size:11px;color:var(--text-muted);">${esc(w.date)} · ${w.duration} min · Int ${w.intensity}/5</span>
+              </div>
+            </div>
+            <div class="row" style="gap:5px;">
+              <button type="button" data-dup-workout="${esc(w.id)}" class="pill" style="padding:5px 10px;font-size:11px;font-weight:700;color:#fde68a;">Duplizieren</button>
+              <button type="button" data-del-workout="${esc(w.id)}" class="pill" style="padding:5px 8px;font-size:11px;color:#fda4af;">✕</button>
+            </div>
+          </div>
+        `).join('') || '<p style="margin:0 4px;font-size:12px;color:var(--text-muted);">Noch keine Trainings gespeichert.</p>';
+      }
+
+      function renderTagEditor(list, selectedRef, isSingle, buttonsId, editorId, inputAttr, prefix) {
+        const btnContainer = byId(buttonsId);
+        const editorContainer = byId(editorId);
+        if (btnContainer) {
+          btnContainer.innerHTML = list.map(tag => {
+            const active = isSingle ? selectedRef === tag : selectedRef.has(tag);
+            return `<button type="button" ${inputAttr}="${esc(tag)}" class="pill ${active ? 'active-pill' : ''}" style="padding:5px 10px;font-size:11px;font-weight:700;">${esc(tag)}</button>`;
+          }).join('');
+        }
+        if (editorContainer) {
+          editorContainer.innerHTML = list.map((tag, i) => `
+            <div class="between" style="gap:5px;">
+              <input data-edit-${prefix}-index="${i}" type="text" value="${esc(tag)}" class="input-field" style="flex:1;min-width:0;padding:5px 8px;" />
+              <button data-move-${prefix}="${i}:-1" type="button" class="pill" style="padding:4px 7px;font-size:10px;">↑</button>
+              <button data-move-${prefix}="${i}:1" type="button" class="pill" style="padding:4px 7px;font-size:10px;">↓</button>
+              <button data-del-${prefix}="${i}" type="button" class="pill" style="padding:4px 7px;font-size:10px;color:#fda4af;">✕</button>
+            </div>
+          `).join('');
+        }
+      }
+
+      function renderKiteStats(sessions) {
+        const totalMin = sessions.reduce((a, b) => a + Number(b.duration || 0), 0);
+        const count = sessions.length;
+        const avgDur = count ? Math.round(totalMin / count) : 0;
+        const avgRating = count ? (sessions.reduce((a, b) => a + Number(b.rating || 0), 0) / count).toFixed(1) : '–';
+        const avgInt = count ? (sessions.reduce((a, b) => a + Number(b.intensity || 0), 0) / count).toFixed(1) : '–';
+
+        const countMap = arr => {
+          const map = new Map();
+          arr.forEach(x => { if (x) map.set(x, (map.get(x) || 0) + 1); });
+          return map;
+        };
+        const topOf = map => {
+          let best = '';
+          let bestC = 0;
+          map.forEach((c, k) => { if (c > bestC) { best = k; bestC = c; } });
+          return best;
+        };
+
+        const spotMap = countMap(sessions.flatMap(s => Array.isArray(s.spotTags) && s.spotTags.length ? s.spotTags : [s.spot]).filter(Boolean));
+        const windMap = countMap(sessions.flatMap(s => Array.isArray(s.windTags) ? s.windTags : []));
+        const condMap = countMap(sessions.flatMap(s => Array.isArray(s.tags) ? s.tags : []));
+        const weatherMap = countMap(sessions.flatMap(s => Array.isArray(s.weatherTags) ? s.weatherTags : []));
+        const gearMap = countMap(sessions.flatMap(s => Array.isArray(s.gearTags) ? s.gearTags : []));
+
+        const topSpot = topOf(spotMap) || '–';
+        const topWind = topOf(windMap) || '–';
+
+        byId('kiteStatTotalTime').textContent = `${Math.floor(totalMin / 60)}h ${totalMin % 60}m`;
+        byId('kiteStatAvgDur').textContent = `${count} · ${avgDur}m`;
+        byId('kiteStatAvgRating').textContent = count ? `${avgRating} ★ / ${avgInt}` : '–';
+        byId('kiteStatTopCombo').textContent = `${topSpot} · ${topWind}`;
+
+        const fmtCounts = map => Array.from(map.entries()).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => `${k} (${v})`).join(', ');
+        byId('kiteStatBreakdown').textContent = count
+          ? `Gear: ${fmtCounts(gearMap) || '–'} · Wetter: ${fmtCounts(weatherMap) || '–'} · Bedingungen: ${fmtCounts(condMap) || '–'}`
+          : 'Noch keine Kite-Sessions für die Statistik.';
+
+        const svg = byId('kiteStatsSvg');
+        const recent = [...sessions].slice(0, 8).reverse();
+        if (!recent.length) {
+          svg.innerHTML = '<text x="320" y="92" text-anchor="middle" fill="#71717a" font-size="13">Keine Kite-Sessions vorhanden</text>';
+          return;
+        }
+        const maxD = Math.max(30, ...recent.map(s => Number(s.duration || 0)));
+        const colW = 560 / recent.length;
+        svg.innerHTML = recent.map((s, i) => {
+          const x = 40 + i * colW;
+          const bh = (Number(s.duration || 0) / maxD) * 108;
+          const y = 138 - bh;
+          return `
+            <rect x="${x + 6}" y="${y}" width="${Math.max(18, colW - 14)}" height="${bh}" rx="6" fill="#f59e0b" />
+            <text x="${x + colW / 2}" y="156" text-anchor="middle" fill="#a1a1aa" font-size="10">${esc((s.date || '').slice(5))}</text>
+          `;
+        }).join('');
+      }
+
+      function renderKite() {
+        document.querySelectorAll('.kite-int-btn').forEach(b => b.classList.toggle('active-pill', Number(b.dataset.kiteIntensity) === kiteIntensity));
+        document.querySelectorAll('.kite-rating-btn').forEach(b => b.classList.toggle('active-pill', Number(b.dataset.kiteRating) === kiteRating));
+        const curDur = clamp(byId('kiteDurationInput')?.value, 5, 720, 90);
+        document.querySelectorAll('.kite-dur-btn').forEach(b => b.classList.toggle('active-pill', Number(b.dataset.kiteDur) === curDur));
+
+        const spots = normalizeTags(state.kiteSpotTags, DEFAULT_KITE_SPOT_TAGS);
+        if (selectedKiteSpotTag && !spots.includes(selectedKiteSpotTag)) selectedKiteSpotTag = '';
+        renderTagEditor(spots, selectedKiteSpotTag, true, 'kiteSpotButtons', 'kiteSpotEditorList', 'data-kite-spot', 'kspot');
+        byId('kiteSpotManageToggleBtn').textContent = kiteSpotEditMode ? 'Fertig' : 'Spots bearbeiten';
+        byId('kiteSpotEditorPanel').classList.toggle('hidden', !kiteSpotEditMode);
+
+        const winds = normalizeTags(state.kiteWindTags, DEFAULT_KITE_WIND_TAGS);
+        renderTagEditor(winds, selectedKiteWindTags, false, 'kiteWindButtons', 'kiteWindEditorList', 'data-kite-wind', 'kwind');
+        byId('kiteWindManageToggleBtn').textContent = kiteWindEditMode ? 'Fertig' : 'Wind bearbeiten';
+        byId('kiteWindEditorPanel').classList.toggle('hidden', !kiteWindEditMode);
+
+        const tags = normalizeTags(state.kiteTags, DEFAULT_KITE_TAGS);
+        renderTagEditor(tags, selectedKiteTags, false, 'kiteTagButtons', 'kiteTagsEditorList', 'data-kite-tag', 'ktag');
+        byId('kiteTagsManageToggleBtn').textContent = kiteTagsEditMode ? 'Fertig' : 'Tags bearbeiten';
+        byId('kiteTagsEditorPanel').classList.toggle('hidden', !kiteTagsEditMode);
+
+        const weathers = normalizeTags(state.kiteWeatherTags, DEFAULT_KITE_WEATHER_TAGS);
+        renderTagEditor(weathers, selectedKiteWeatherTags, false, 'kiteWeatherButtons', 'kiteWeatherEditorList', 'data-kite-weather', 'kweather');
+        byId('kiteWeatherManageToggleBtn').textContent = kiteWeatherEditMode ? 'Fertig' : 'Wetter bearbeiten';
+        byId('kiteWeatherEditorPanel').classList.toggle('hidden', !kiteWeatherEditMode);
+
+        const gears = normalizeTags(state.kiteGearTags, DEFAULT_KITE_GEAR_TAGS);
+        renderTagEditor(gears, selectedKiteGearTags, false, 'kiteGearButtons', 'kiteGearEditorList', 'data-kite-gear', 'kgear');
+        byId('kiteGearManageToggleBtn').textContent = kiteGearEditMode ? 'Fertig' : 'Gear bearbeiten';
+        byId('kiteGearEditorPanel').classList.toggle('hidden', !kiteGearEditMode);
+
+        const sessions = state.kiteSessions || [];
+        byId('kiteList').innerHTML = sessions.map(k => `
+          <div class="glass-card" style="padding:14px 16px;display:flex;flex-direction:column;gap:8px;">
+            <div class="between" style="align-items:flex-start;">
+              <div style="min-width:0;">
+                <div class="row" style="gap:6px;">
+                  <span style="font-size:13px;font-weight:900;">${esc(k.spot || 'Spot')}</span>
+                  <span class="tabular" style="font-size:11px;color:var(--text-muted);">${esc(k.date)} · ${k.duration} min · Int ${k.intensity}/5 · ${k.rating || 4} ★</span>
+                </div>
+                <div class="row" style="gap:5px;margin-top:6px;">
+                  ${(k.windTags || []).map(w => `<span class="chip" style="background:rgba(245,158,11,0.16);border-color:rgba(251,191,36,0.35);color:#fde68a;">${esc(w)}</span>`).join('')}
+                  ${(k.tags || []).map(t => `<span class="chip" style="background:rgba(56,189,248,0.15);color:#7dd3fc;">${esc(t)}</span>`).join('')}
+                  ${(k.weatherTags || []).map(w => `<span class="chip" style="background:rgba(253,230,138,0.12);color:#fef3c7;">${esc(w)}</span>`).join('')}
+                  ${(k.gearTags || []).map(g => `<span class="chip" style="background:rgba(167,139,250,0.16);border-color:rgba(196,181,253,0.35);color:#ddd6fe;">${esc(g)}</span>`).join('')}
+                </div>
+                ${k.notes ? `<p style="margin:6px 0 0;font-size:12px;color:#d4d4d8;">${esc(k.notes)}</p>` : ''}
+              </div>
+              <div class="row" style="gap:5px;">
+                <button type="button" data-dup-kite="${esc(k.id)}" class="pill" style="padding:5px 10px;font-size:11px;font-weight:700;color:#fde68a;">Duplizieren</button>
+                <button type="button" data-del-kite="${esc(k.id)}" class="pill" style="padding:5px 8px;font-size:11px;color:#fda4af;">✕</button>
+              </div>
+            </div>
+          </div>
+        `).join('') || '<p style="margin:0 4px;font-size:12px;color:var(--text-muted);">Noch keine Kite-Sessions gespeichert.</p>';
+
+        renderKiteStats(sessions);
+      }
+
+      function renderPadel() {
+        document.querySelectorAll('.padel-rating-btn').forEach(b => b.classList.toggle('active-pill', Number(b.dataset.padelRating) === padelRating));
+
+        const courtTags = normalizeTags(state.padelCourtTags, DEFAULT_PADEL_COURT_TAGS);
+        renderTagEditor(courtTags, selectedPadelCourtTags, false, 'padelCourtTagButtons', 'padelCourtEditorList', 'data-padel-court', 'pcourt');
+        byId('padelCourtManageToggleBtn').textContent = padelCourtEditMode ? 'Fertig' : 'Court-Tags bearbeiten';
+        byId('padelCourtEditorPanel').classList.toggle('hidden', !padelCourtEditMode);
+
+        byId('padelList').innerHTML = (state.padelSessions || []).map(p => `
+          <div class="glass-card between" style="padding:14px 16px;gap:10px;">
+            <div style="min-width:0;">
+              <div class="row" style="gap:6px;">
+                <span style="font-size:13px;font-weight:900;">${esc(p.court || 'Padel')}</span>
+                <span class="tabular" style="font-size:11px;color:var(--text-muted);">${esc(p.date)} · ${p.duration} min · ${p.rating || 4} ★</span>
+              </div>
+              ${(p.courtTags || []).length ? `<div class="row" style="gap:5px;margin-top:6px;">${p.courtTags.map(t => `<span class="chip" style="background:rgba(52,211,153,0.16);border-color:rgba(110,231,183,0.35);color:#a7f3d0;">${esc(t)}</span>`).join('')}</div>` : ''}
+              ${p.notes ? `<p style="margin:6px 0 0;font-size:12px;color:#d4d4d8;">${esc(p.notes)}</p>` : ''}
+            </div>
+            <div class="row" style="gap:5px;">
+              <button type="button" data-dup-padel="${esc(p.id)}" class="pill" style="padding:5px 10px;font-size:11px;font-weight:700;color:#fde68a;">Duplizieren</button>
+              <button type="button" data-del-padel="${esc(p.id)}" class="pill" style="padding:5px 8px;font-size:11px;color:#fda4af;">✕</button>
+            </div>
+          </div>
+        `).join('') || '<p style="margin:0 4px;font-size:12px;color:var(--text-muted);">Noch keine Padel-Sessions gespeichert.</p>';
+      }
+
+      function renderFocus() {
+        const sec = clamp(state.focus?.secondsLeft, 0, 3600, 25 * 60);
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        byId('timerDisplay').textContent = `${m}:${s}`;
+        byId('focusSessionsCount').textContent = `${state.focus.sessionsToday || 0} Sessions`;
+        byId('milestoneList').innerHTML = (state.milestones || []).map(ms => `
+          <button type="button" data-toggle-ms="${esc(ms.id)}" class="pill between" style="width:100%;padding:9px 12px;font-size:12px;${ms.done ? 'background:rgba(245,158,11,0.16);border-color:rgba(251,191,36,0.4);color:#fde68a;text-decoration:line-through;' : ''}">
+            <span>${esc(ms.title)}</span>
+            <span>${ms.done ? '✓' : '○'}</span>
+          </button>
+        `).join('');
+      }
+
+      function renderActiveTab() {
+        renderHeader();
+        if (state.activeTab === 'heute') renderToday();
+        else if (state.activeTab === 'sport') renderSport();
+        else if (state.activeTab === 'training') renderWorkouts();
+        else if (state.activeTab === 'kite') renderKite();
+        else if (state.activeTab === 'padel') renderPadel();
+        else if (state.activeTab === 'fokus') renderFocus();
+      }
+
+      // Navigation
+      byId('tabNav').addEventListener('click', e => {
+        const btn = e.target.closest('.tab-btn[data-tab]');
+        if (btn) switchTab(btn.dataset.tab);
+      });
+
+      // Heute Delegation
+      byId('tab-heute').addEventListener('click', e => {
+        const wBtn = e.target.closest('[data-water-delta]');
+        if (wBtn) {
+          const delta = Number(wBtn.dataset.waterDelta);
+          const prev = state.hydration.amount;
+          state.hydration.amount = clamp(prev + delta, 0, 12000, prev);
+          const actual = state.hydration.amount - prev;
+          if (actual !== 0) state.hydration.history.unshift(actual);
+          saveState(); renderToday(); toast(`${actual >= 0 ? '+' : ''}${actual} ml`); return;
+        }
+        const pBtn = e.target.closest('[data-add-protein]');
+        if (pBtn) {
+          const pr = state.protein.presets.find(x => x.id === pBtn.dataset.addProtein);
+          if (pr) {
+            state.protein.logs.unshift({ id: `pl_${Date.now()}`, label: pr.name, grams: pr.grams, time: nowTimeLabel() });
+            saveState(); renderToday(); toast(`+${pr.grams} g Eiweiß`);
+          }
+          return;
+        }
+        const sBtn = e.target.closest('[data-toggle-supp]');
+        if (sBtn) {
+          const id = sBtn.dataset.toggleSupp;
+          const set = new Set(state.supplementChecks.doneIds || []);
+          const wasChecked = set.has(id);
+          if (wasChecked) set.delete(id); else set.add(id);
+          state.supplementChecks.doneIds = Array.from(set);
+          state.supplementChecks.undoStack = state.supplementChecks.undoStack || [];
+          state.supplementChecks.undoStack.unshift({ id, wasChecked });
+          saveState(); renderToday(); return;
+        }
+        const mp = e.target.closest('[data-move-preset]');
+        if (mp) { const [i, d] = mp.dataset.movePreset.split(':').map(Number); moveItem(state.protein.presets, i, d); saveState(); renderToday(); return; }
+        const dp = e.target.closest('[data-del-preset]');
+        if (dp) {
+          state.protein.presets.splice(Number(dp.dataset.delPreset), 1);
+          if (!state.protein.presets.length) state.protein.presets = DEFAULT_PROTEIN_PRESETS.map(x => ({ ...x }));
+          saveState(); renderToday(); return;
+        }
+        const ms = e.target.closest('[data-move-supp]');
+        if (ms) { const [i, d] = ms.dataset.moveSupp.split(':').map(Number); moveItem(state.supplements, i, d); saveState(); renderToday(); return; }
+        const ds = e.target.closest('[data-del-supp]');
+        if (ds) {
+          state.supplements.splice(Number(ds.dataset.delSupp), 1);
+          if (!state.supplements.length) state.supplements = DEFAULT_SUPPLEMENTS.map(x => ({ ...x }));
+          saveState(); renderToday();
+        }
+      });
+
+      byId('tab-heute').addEventListener('input', e => {
+        const pn = e.target.closest('[data-edit-preset-name]');
+        if (pn) { const idx = Number(pn.dataset.editPresetName); if (state.protein.presets[idx]) { state.protein.presets[idx].name = pn.value; saveState(); } return; }
+        const pg = e.target.closest('[data-edit-preset-grams]');
+        if (pg) { const idx = Number(pg.dataset.editPresetGrams); if (state.protein.presets[idx]) { state.protein.presets[idx].grams = clamp(pg.value, 1, 200, 25); saveState(); } return; }
+        const sn = e.target.closest('[data-edit-supp-name]');
+        if (sn) { const idx = Number(sn.dataset.editSuppName); if (state.supplements[idx]) { state.supplements[idx].name = sn.value; saveState(); } return; }
+        const sd = e.target.closest('[data-edit-supp-dose]');
+        if (sd) { const idx = Number(sd.dataset.editSuppDose); if (state.supplements[idx]) { state.supplements[idx].dose = sd.value; saveState(); } }
+      });
+
+      byId('hydrationGoalMinus').addEventListener('click', () => { state.hydration.goal = clamp(state.hydration.goal - 250, 500, 6000, 2500); saveState(); renderToday(); });
+      byId('hydrationGoalPlus').addEventListener('click', () => { state.hydration.goal = clamp(state.hydration.goal + 250, 500, 6000, 2500); saveState(); renderToday(); });
+      byId('waterUndoBtn').addEventListener('click', () => {
+        const last = state.hydration.history.shift();
+        if (typeof last === 'number') { state.hydration.amount = clamp(state.hydration.amount - last, 0, 12000, 0); saveState(); renderToday(); toast('Hydration Undo'); }
+      });
+      byId('proteinEditToggle').addEventListener('click', () => { proteinEditMode = !proteinEditMode; renderToday(); });
+      byId('proteinUndoBtn').addEventListener('click', () => { state.protein.logs.shift(); saveState(); renderToday(); toast('Eiweiß Undo'); });
+      byId('proteinGoalInput').addEventListener('change', e => { state.protein.goal = clamp(e.target.value, 50, 400, 150); saveState(); renderToday(); });
+      byId('proteinResetPresetsBtn').addEventListener('click', () => { state.protein.presets = DEFAULT_PROTEIN_PRESETS.map(x => ({ ...x })); saveState(); renderToday(); toast('Presets zurückgesetzt'); });
+      byId('addPresetBtn').addEventListener('click', () => {
+        const name = byId('newPresetName').value.trim();
+        const grams = clamp(byId('newPresetGrams').value, 1, 200, 25);
+        if (!name) return;
+        state.protein.presets.push({ id: `p_${Date.now()}`, name, grams });
+        byId('newPresetName').value = '';
+        byId('newPresetGrams').value = '';
+        saveState(); renderToday();
+      });
+      byId('proteinCustomAddBtn').addEventListener('click', () => {
+        const grams = clamp(byId('proteinCustomInput').value, 1, 300, 0);
+        if (!grams) return;
+        state.protein.logs.unshift({ id: `pl_${Date.now()}`, label: 'Manuell', grams, time: nowTimeLabel() });
+        byId('proteinCustomInput').value = '';
+        saveState(); renderToday(); toast(`+${grams} g Eiweiß`);
+      });
+      byId('suppEditToggle').addEventListener('click', () => { suppEditMode = !suppEditMode; renderToday(); });
+      byId('suppUndoBtn').addEventListener('click', () => {
+        const last = (state.supplementChecks.undoStack || []).shift();
+        if (!last) return;
+        const set = new Set(state.supplementChecks.doneIds || []);
+        if (last.wasChecked) set.add(last.id); else set.delete(last.id);
+        state.supplementChecks.doneIds = Array.from(set);
+        saveState(); renderToday(); toast('Supplements Undo');
+      });
+      byId('suppResetBtn').addEventListener('click', () => { state.supplementChecks.doneIds = []; state.supplementChecks.undoStack = []; saveState(); renderToday(); toast('Tages-Check reset'); });
+      byId('suppResetListBtn').addEventListener('click', () => { state.supplements = DEFAULT_SUPPLEMENTS.map(x => ({ ...x })); saveState(); renderToday(); toast('Supplements-Liste reset'); });
+      byId('addSuppBtn').addEventListener('click', () => {
+        const name = byId('newSuppName').value.trim();
+        const dose = byId('newSuppDose').value.trim();
+        if (!name) return;
+        state.supplements.push({ id: `s_${Date.now()}`, name, dose });
+        byId('newSuppName').value = '';
+        byId('newSuppDose').value = '';
+        saveState(); renderToday();
+      });
+
+      // Sport Delegation
+      byId('sportRecentList').addEventListener('click', e => {
+        const btn = e.target.closest('[data-dup-sport]');
+        if (!btn) return;
+        const [sport, id] = btn.dataset.dupSport.split(':');
+        if (sport === 'Kite') {
+          const orig = (state.kiteSessions || []).find(x => x.id === id);
+          if (orig) { state.kiteSessions.unshift({ ...orig, id: `k_${Date.now()}`, date: todayISO() }); saveState(); renderSport(); renderHeader(); toast('Kite dupliziert'); }
+        } else if (sport === 'Padel') {
+          const orig = (state.padelSessions || []).find(x => x.id === id);
+          if (orig) { state.padelSessions.unshift({ ...orig, id: `p_${Date.now()}`, date: todayISO() }); saveState(); renderSport(); renderHeader(); toast('Padel dupliziert'); }
+        } else {
+          const orig = (state.workouts || []).find(x => x.id === id);
+          if (orig) { state.workouts.unshift({ ...orig, id: `w_${Date.now()}`, date: todayISO() }); saveState(); renderSport(); renderHeader(); toast('Training dupliziert'); }
+        }
+      });
+
+      // Training Delegation
+      byId('workoutForm').addEventListener('click', e => {
+        const tb = e.target.closest('[data-wtype]');
+        if (tb) { workoutType = tb.dataset.wtype; selectedWorkoutSubcat = ''; renderWorkouts(); return; }
+        const scBtn = e.target.closest('[data-wsubcat]');
+        if (scBtn) {
+          const val = scBtn.dataset.wsubcat;
+          selectedWorkoutSubcat = selectedWorkoutSubcat === val ? '' : val;
+          renderWorkouts(); return;
+        }
+        const mvSc = e.target.closest('[data-move-wsubcat]');
+        if (mvSc) {
+          const [i, d] = mvSc.dataset.moveWsubcat.split(':').map(Number);
+          const list = normalizeTags(state.workoutSubcategories[workoutType], DEFAULT_WORKOUT_SUBCATEGORIES[workoutType]);
+          moveItem(list, i, d); state.workoutSubcategories[workoutType] = list; saveState(); renderWorkouts(); return;
+        }
+        const delSc = e.target.closest('[data-del-wsubcat]');
+        if (delSc) {
+          const idx = Number(delSc.dataset.delWsubcat);
+          const list = normalizeTags(state.workoutSubcategories[workoutType], DEFAULT_WORKOUT_SUBCATEGORIES[workoutType]);
+          const removed = list[idx];
+          const next = list.filter((_, i) => i !== idx);
+          state.workoutSubcategories[workoutType] = next.length ? next : [...DEFAULT_WORKOUT_SUBCATEGORIES[workoutType]];
+          if (selectedWorkoutSubcat === removed) selectedWorkoutSubcat = '';
+          saveState(); renderWorkouts(); return;
+        }
+        const ib = e.target.closest('[data-wint]');
+        if (ib) { workoutIntensity = Number(ib.dataset.wint); renderWorkouts(); }
+      });
+
+      byId('workoutSubcatEditToggle').addEventListener('click', () => { workoutSubcatEditMode = !workoutSubcatEditMode; renderWorkouts(); });
+      byId('workoutSubcatResetBtn').addEventListener('click', () => {
+        state.workoutSubcategories[workoutType] = [...DEFAULT_WORKOUT_SUBCATEGORIES[workoutType]];
+        saveState(); renderWorkouts(); toast('Unterkategorien zurückgesetzt');
+      });
+      byId('addWorkoutSubcatBtn').addEventListener('click', () => {
+        const inp = byId('newWorkoutSubcatInput');
+        const val = inp.value.trim();
+        if (!val) return;
+        const list = normalizeTags(state.workoutSubcategories[workoutType], DEFAULT_WORKOUT_SUBCATEGORIES[workoutType]);
+        if (!list.includes(val)) list.push(val);
+        state.workoutSubcategories[workoutType] = list;
+        selectedWorkoutSubcat = val;
+        inp.value = '';
+        saveState(); renderWorkouts();
+      });
+      byId('workoutSubcatEditorList').addEventListener('input', e => {
+        const el = e.target.closest('[data-edit-wsubcat-index]');
+        if (!el) return;
+        const idx = Number(el.dataset.editWsubcatIndex);
+        const list = normalizeTags(state.workoutSubcategories[workoutType], DEFAULT_WORKOUT_SUBCATEGORIES[workoutType]);
+        const old = list[idx];
+        const val = el.value.trim();
+        if (!val) return;
+        list[idx] = val;
+        state.workoutSubcategories[workoutType] = list;
+        if (selectedWorkoutSubcat === old) selectedWorkoutSubcat = val;
+        saveState();
+      });
+
+      byId('saveWorkoutPlanBtn').addEventListener('click', () => {
+        const title = selectedWorkoutSubcat || workoutType;
+        state.workoutPlans.unshift({
+          id: `plan_${Date.now()}`,
+          type: workoutType,
+          subcategory: selectedWorkoutSubcat,
+          title,
+          duration: clamp(byId('workoutDurationInput').value, 5, 480, 45),
+          intensity: workoutIntensity,
+          load: byId('workoutLoadInput').value.trim()
+        });
+        saveState(); renderWorkouts(); toast('Trainingsplan gespeichert');
+      });
+
+      byId('workoutPlanList').addEventListener('click', e => {
+        const applyBtn = e.target.closest('[data-apply-plan]');
+        if (applyBtn) {
+          const pl = (state.workoutPlans || []).find(x => x.id === applyBtn.dataset.applyPlan);
+          if (pl) {
+            workoutType = ['Kraft', 'Cardio', 'Stretch'].includes(pl.type) ? pl.type : 'Kraft';
+            selectedWorkoutSubcat = pl.subcategory || '';
+            workoutIntensity = clamp(pl.intensity, 1, 5, 3);
+            byId('workoutDurationInput').value = String(clamp(pl.duration, 5, 480, 45));
+            byId('workoutLoadInput').value = pl.load || '';
+            saveState(); renderWorkouts(); toast('Plan geladen');
+          }
+          return;
+        }
+        const delBtn = e.target.closest('[data-del-plan]');
+        if (delBtn) { state.workoutPlans = (state.workoutPlans || []).filter(x => x.id !== delBtn.dataset.delPlan); saveState(); renderWorkouts(); }
+      });
+
+      byId('workoutForm').addEventListener('submit', e => {
+        e.preventDefault();
+        state.workouts.unshift({
+          id: `w_${Date.now()}`,
+          type: workoutType,
+          subcategory: selectedWorkoutSubcat,
+          title: selectedWorkoutSubcat || workoutType,
+          date: byId('workoutDateInput').value || todayISO(),
+          duration: clamp(byId('workoutDurationInput').value, 5, 480, 45),
+          intensity: workoutIntensity,
+          load: byId('workoutLoadInput').value.trim()
+        });
+        byId('workoutLoadInput').value = '';
+        saveState(); renderWorkouts(); renderHeader(); toast('Training gespeichert');
+      });
+
+      byId('workoutList').addEventListener('click', e => {
+        const dup = e.target.closest('[data-dup-workout]');
+        if (dup) {
+          const orig = state.workouts.find(x => x.id === dup.dataset.dupWorkout);
+          if (orig) { state.workouts.unshift({ ...orig, id: `w_${Date.now()}`, date: todayISO() }); saveState(); renderWorkouts(); renderHeader(); toast('Dupliziert'); }
+          return;
+        }
+        const del = e.target.closest('[data-del-workout]');
+        if (del) { state.workouts = state.workouts.filter(x => x.id !== del.dataset.delWorkout); saveState(); renderWorkouts(); renderHeader(); }
+      });
+
+      // Kite Tag Group Bindings
+      function bindTagGroup(prefix, stateKey, editFlagSetter, selectedRef, isSingle, toggleBtnId, restoreBtnId, addBtnId, newInputId, editorListId, defaults) {
+        byId(toggleBtnId).addEventListener('click', () => { editFlagSetter(); renderKite(); });
+        byId(restoreBtnId).addEventListener('click', () => {
+          state[stateKey] = [...defaults];
+          saveState(); renderKite(); toast('Standard wiederhergestellt');
+        });
+        byId(addBtnId).addEventListener('click', () => {
+          const inp = byId(newInputId);
+          const val = inp.value.trim();
+          if (!val) return;
+          const list = normalizeTags(state[stateKey], defaults);
+          if (!list.includes(val)) list.push(val);
+          state[stateKey] = list;
+          if (isSingle) selectedKiteSpotTag = val; else selectedRef.add(val);
+          inp.value = '';
+          saveState(); renderKite();
+        });
+        byId(editorListId).addEventListener('input', e => {
+          const el = e.target.closest(`[data-edit-${prefix}-index]`);
+          if (!el) return;
+          const idx = Number(el.getAttribute(`data-edit-${prefix}-index`));
+          const val = el.value.trim();
+          if (!val) return;
+          const list = normalizeTags(state[stateKey], defaults);
+          const old = list[idx];
+          list[idx] = val;
+          state[stateKey] = list;
+          if (isSingle && selectedKiteSpotTag === old) selectedKiteSpotTag = val;
+          else if (!isSingle && selectedRef.has(old)) { selectedRef.delete(old); selectedRef.add(val); }
+          saveState();
+        });
+      }
+
+      bindTagGroup('kspot', 'kiteSpotTags', () => { kiteSpotEditMode = !kiteSpotEditMode; }, null, true, 'kiteSpotManageToggleBtn', 'kiteSpotRestoreDefaultsBtn', 'kiteSpotAddBtn', 'newKiteSpotInput', 'kiteSpotEditorList', DEFAULT_KITE_SPOT_TAGS);
+      bindTagGroup('kwind', 'kiteWindTags', () => { kiteWindEditMode = !kiteWindEditMode; }, selectedKiteWindTags, false, 'kiteWindManageToggleBtn', 'kiteWindRestoreDefaultsBtn', 'kiteWindAddBtn', 'newKiteWindInput', 'kiteWindEditorList', DEFAULT_KITE_WIND_TAGS);
+      bindTagGroup('ktag', 'kiteTags', () => { kiteTagsEditMode = !kiteTagsEditMode; }, selectedKiteTags, false, 'kiteTagsManageToggleBtn', 'kiteTagsRestoreDefaultsBtn', 'kiteTagAddBtn', 'newKiteTagInput', 'kiteTagsEditorList', DEFAULT_KITE_TAGS);
+      bindTagGroup('kweather', 'kiteWeatherTags', () => { kiteWeatherEditMode = !kiteWeatherEditMode; }, selectedKiteWeatherTags, false, 'kiteWeatherManageToggleBtn', 'kiteWeatherRestoreDefaultsBtn', 'kiteWeatherAddBtn', 'newKiteWeatherInput', 'kiteWeatherEditorList', DEFAULT_KITE_WEATHER_TAGS);
+      bindTagGroup('kgear', 'kiteGearTags', () => { kiteGearEditMode = !kiteGearEditMode; }, selectedKiteGearTags, false, 'kiteGearManageToggleBtn', 'kiteGearRestoreDefaultsBtn', 'kiteGearAddBtn', 'newKiteGearInput', 'kiteGearEditorList', DEFAULT_KITE_GEAR_TAGS);
+
+      byId('kiteForm').addEventListener('click', e => {
+        const dur = e.target.closest('[data-kite-dur]');
+        if (dur) { byId('kiteDurationInput').value = dur.dataset.kiteDur; renderKite(); return; }
+        const sp = e.target.closest('[data-kite-spot]');
+        if (sp) { selectedKiteSpotTag = selectedKiteSpotTag === sp.dataset.kiteSpot ? '' : sp.dataset.kiteSpot; renderKite(); return; }
+        const wi = e.target.closest('[data-kite-wind]');
+        if (wi) { const t = wi.dataset.kiteWind; selectedKiteWindTags.has(t) ? selectedKiteWindTags.delete(t) : selectedKiteWindTags.add(t); renderKite(); return; }
+        const tg = e.target.closest('[data-kite-tag]');
+        if (tg) { const t = tg.dataset.kiteTag; selectedKiteTags.has(t) ? selectedKiteTags.delete(t) : selectedKiteTags.add(t); renderKite(); return; }
+        const we = e.target.closest('[data-kite-weather]');
+        if (we) { const t = we.dataset.kiteWeather; selectedKiteWeatherTags.has(t) ? selectedKiteWeatherTags.delete(t) : selectedKiteWeatherTags.add(t); renderKite(); return; }
+        const ge = e.target.closest('[data-kite-gear]');
+        if (ge) { const t = ge.dataset.kiteGear; selectedKiteGearTags.has(t) ? selectedKiteGearTags.delete(t) : selectedKiteGearTags.add(t); renderKite(); return; }
+        const ib = e.target.closest('[data-kite-intensity]');
+        if (ib) { kiteIntensity = Number(ib.dataset.kiteIntensity); renderKite(); return; }
+        const rb = e.target.closest('[data-kite-rating]');
+        if (rb) { kiteRating = Number(rb.dataset.kiteRating); renderKite(); return; }
+
+        for (const [prefix, key, sel, single, defaults] of [
+          ['kspot', 'kiteSpotTags', null, true, DEFAULT_KITE_SPOT_TAGS],
+          ['kwind', 'kiteWindTags', selectedKiteWindTags, false, DEFAULT_KITE_WIND_TAGS],
+          ['ktag', 'kiteTags', selectedKiteTags, false, DEFAULT_KITE_TAGS],
+          ['kweather', 'kiteWeatherTags', selectedKiteWeatherTags, false, DEFAULT_KITE_WEATHER_TAGS],
+          ['kgear', 'kiteGearTags', selectedKiteGearTags, false, DEFAULT_KITE_GEAR_TAGS]
+        ]) {
+          const mv = e.target.closest(`[data-move-${prefix}]`);
+          if (mv) { const [i, d] = mv.getAttribute(`data-move-${prefix}`).split(':').map(Number); moveItem(state[key], i, d); saveState(); renderKite(); return; }
+          const dl = e.target.closest(`[data-del-${prefix}]`);
+          if (dl) {
+            const idx = Number(dl.getAttribute(`data-del-${prefix}`));
+            const removed = state[key][idx];
+            const next = state[key].filter((_, i) => i !== idx);
+            state[key] = next.length ? next : [...defaults];
+            if (single && selectedKiteSpotTag === removed) selectedKiteSpotTag = '';
+            else if (!single && sel) sel.delete(removed);
+            saveState(); renderKite(); return;
+          }
+        }
+      });
+
+      byId('kiteDurationInput').addEventListener('input', renderKite);
+
+      byId('kiteForm').addEventListener('submit', e => {
+        e.preventDefault();
+        try {
+          const spot = selectedKiteSpotTag || 'Spot';
+          const entry = {
+            id: `k_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            date: byId('kiteDateInput').value || todayISO(),
+            duration: clamp(byId('kiteDurationInput').value, 5, 720, 90),
+            intensity: clamp(kiteIntensity, 1, 5, 3),
+            rating: clamp(kiteRating, 1, 5, 4),
+            spot,
+            spotTags: selectedKiteSpotTag ? [selectedKiteSpotTag] : [],
+            windTags: Array.from(selectedKiteWindTags),
+            tags: Array.from(selectedKiteTags),
+            weatherTags: Array.from(selectedKiteWeatherTags),
+            gearTags: Array.from(selectedKiteGearTags),
+            notes: byId('kiteNotesInput').value.trim()
+          };
+          state.kiteSessions.unshift(entry);
+          selectedKiteSpotTag = '';
+          selectedKiteWindTags.clear();
+          selectedKiteTags.clear();
+          selectedKiteWeatherTags.clear();
+          selectedKiteGearTags.clear();
+          kiteIntensity = 3;
+          kiteRating = 4;
+          byId('kiteNotesInput').value = '';
+          byId('kiteDurationInput').value = '90';
+          saveState();
+          renderKite();
+          renderHeader();
+          byId('kiteSaveStatus').textContent = 'Gespeichert ✓';
+          toast('Kite-Session gespeichert');
+        } catch (_) {
+          byId('kiteSaveStatus').textContent = 'Fehler beim Speichern';
+          toast('Kite-Fehler');
+        }
+      });
+
+      byId('kiteList').addEventListener('click', e => {
+        const dup = e.target.closest('[data-dup-kite]');
+        if (dup) {
+          const orig = state.kiteSessions.find(x => x.id === dup.dataset.dupKite);
+          if (orig) {
+            state.kiteSessions.unshift({ ...orig, id: `k_${Date.now()}`, date: todayISO(), spotTags: [...(orig.spotTags || [])], windTags: [...(orig.windTags || [])], tags: [...(orig.tags || [])], weatherTags: [...(orig.weatherTags || [])], gearTags: [...(orig.gearTags || [])] });
+            saveState(); renderKite(); renderHeader(); toast('Dupliziert');
+          }
+          return;
+        }
+        const del = e.target.closest('[data-del-kite]');
+        if (del) { state.kiteSessions = state.kiteSessions.filter(x => x.id !== del.dataset.delKite); saveState(); renderKite(); renderHeader(); }
+      });
+
+      // Padel
+      byId('padelCourtManageToggleBtn').addEventListener('click', () => { padelCourtEditMode = !padelCourtEditMode; renderPadel(); });
+      byId('padelCourtRestoreDefaultsBtn').addEventListener('click', () => {
+        state.padelCourtTags = [...DEFAULT_PADEL_COURT_TAGS];
+        saveState(); renderPadel(); toast('Court-Tags zurückgesetzt');
+      });
+      byId('padelCourtTagAddBtn').addEventListener('click', () => {
+        const inp = byId('newPadelCourtTagInput');
+        const val = inp.value.trim();
+        if (!val) return;
+        const list = normalizeTags(state.padelCourtTags, DEFAULT_PADEL_COURT_TAGS);
+        if (!list.includes(val)) list.push(val);
+        state.padelCourtTags = list;
+        selectedPadelCourtTags.add(val);
+        inp.value = '';
+        saveState(); renderPadel();
+      });
+      byId('padelCourtEditorList').addEventListener('input', e => {
+        const el = e.target.closest('[data-edit-pcourt-index]');
+        if (!el) return;
+        const idx = Number(el.getAttribute('data-edit-pcourt-index'));
+        const val = el.value.trim();
+        if (!val) return;
+        const list = normalizeTags(state.padelCourtTags, DEFAULT_PADEL_COURT_TAGS);
+        const old = list[idx];
+        list[idx] = val;
+        state.padelCourtTags = list;
+        if (selectedPadelCourtTags.has(old)) {
+          selectedPadelCourtTags.delete(old);
+          selectedPadelCourtTags.add(val);
+        }
+        saveState();
+      });
+
+      byId('padelCourtSaveBtn').addEventListener('click', () => {
+        const inputs = document.querySelectorAll('#padelCourtEditorList [data-edit-pcourt-index]');
+        const nextList = [];
+        inputs.forEach(inp => {
+          const v = inp.value.trim();
+          if (v && !nextList.includes(v)) nextList.push(v);
+        });
+        state.padelCourtTags = nextList.length ? nextList : [...DEFAULT_PADEL_COURT_TAGS];
+        const ok = saveState();
+        renderPadel();
+        const badge = byId('padelCourtSaveStatus');
+        if (badge) {
+          badge.textContent = ok ? 'Gespeichert ✓' : 'Speicherfehler';
+          setTimeout(() => { badge.textContent = ''; }, 2400);
+        }
+        toast(ok ? 'Court-Tags gespeichert' : 'Fehler beim Speichern');
+      });
+
+      byId('padelForm').addEventListener('click', e => {
+        const ct = e.target.closest('[data-padel-court]');
+        if (ct) {
+          const t = ct.dataset.padelCourt;
+          selectedPadelCourtTags.has(t) ? selectedPadelCourtTags.delete(t) : selectedPadelCourtTags.add(t);
+          renderPadel(); return;
+        }
+        const mv = e.target.closest('[data-move-pcourt]');
+        if (mv) {
+          const [i, d] = mv.getAttribute('data-move-pcourt').split(':').map(Number);
+          moveItem(state.padelCourtTags, i, d);
+          saveState(); renderPadel(); return;
+        }
+        const dl = e.target.closest('[data-del-pcourt]');
+        if (dl) {
+          const idx = Number(dl.getAttribute('data-del-pcourt'));
+          const removed = state.padelCourtTags[idx];
+          const next = state.padelCourtTags.filter((_, i) => i !== idx);
+          state.padelCourtTags = next.length ? next : [...DEFAULT_PADEL_COURT_TAGS];
+          selectedPadelCourtTags.delete(removed);
+          saveState(); renderPadel(); return;
+        }
+        const rb = e.target.closest('[data-padel-rating]');
+        if (rb) { padelRating = Number(rb.dataset.padelRating); renderPadel(); }
+      });
+
+      byId('padelForm').addEventListener('submit', e => {
+        e.preventDefault();
+        try {
+          const courtTags = Array.from(selectedPadelCourtTags);
+          const court = courtTags.length ? courtTags.join(', ') : 'Padel';
+          state.padelSessions.unshift({
+            id: `p_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            court,
+            courtTags,
+            date: byId('padelDateInput').value || todayISO(),
+            duration: clamp(byId('padelDurationInput').value, 10, 360, 90),
+            rating: clamp(padelRating, 1, 5, 4),
+            notes: byId('padelNotesInput').value.trim()
+          });
+          selectedPadelCourtTags.clear();
+          padelRating = 4;
+          byId('padelNotesInput').value = '';
+          const ok = saveState();
+          renderPadel();
+          renderHeader();
+          const statusEl = byId('padelSaveStatus');
+          if (statusEl) {
+            statusEl.textContent = ok ? 'Gespeichert ✓' : 'Speicherfehler';
+            setTimeout(() => { statusEl.textContent = ''; }, 2600);
+          }
+          toast(ok ? 'Padel-Session gespeichert' : 'Fehler beim Speichern');
+        } catch (_) {
+          const statusEl = byId('padelSaveStatus');
+          if (statusEl) statusEl.textContent = 'Fehler beim Speichern';
+          toast('Padel-Fehler');
+        }
+      });
+
+      byId('padelList').addEventListener('click', e => {
+        const dup = e.target.closest('[data-dup-padel]');
+        if (dup) {
+          const orig = (state.padelSessions || []).find(x => x.id === dup.dataset.dupPadel);
+          if (orig) {
+            state.padelSessions.unshift({ ...orig, id: `p_${Date.now()}`, date: todayISO(), courtTags: [...(orig.courtTags || [])] });
+            saveState(); renderPadel(); renderHeader(); toast('Padel dupliziert');
+          }
+          return;
+        }
+        const del = e.target.closest('[data-del-padel]');
+        if (del) {
+          state.padelSessions = (state.padelSessions || []).filter(x => x.id !== del.dataset.delPadel);
+          saveState(); renderPadel(); renderHeader(); toast('Padel gelöscht');
+        }
+      });
+
+      // Fokus Timer & Milestones
+      function stopFocusInterval() {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+      }
+
+      function startFocusInterval() {
+        stopFocusInterval();
+        timerInterval = setInterval(() => {
+          if (!state.focus.running) {
+            stopFocusInterval();
+            return;
+          }
+          if (state.focus.secondsLeft > 1) {
+            state.focus.secondsLeft -= 1;
+            saveState();
+            renderFocus();
+          } else {
+            state.focus.secondsLeft = 25 * 60;
+            state.focus.running = false;
+            state.focus.sessionsToday = Number(state.focus.sessionsToday || 0) + 1;
+            stopFocusInterval();
+            saveState();
+            renderFocus();
+            toast('Fokus-Session abgeschlossen ✓');
+          }
+        }, 1000);
+      }
+
+      byId('timerStartBtn').addEventListener('click', () => {
+        if (state.focus.secondsLeft <= 0) state.focus.secondsLeft = 25 * 60;
+        state.focus.running = true;
+        saveState();
+        startFocusInterval();
+        renderFocus();
+        toast('Timer gestartet');
+      });
+
+      byId('timerPauseBtn').addEventListener('click', () => {
+        state.focus.running = false;
+        stopFocusInterval();
+        saveState();
+        renderFocus();
+        toast('Timer pausiert');
+      });
+
+      byId('timerResetBtn').addEventListener('click', () => {
+        state.focus.running = false;
+        state.focus.secondsLeft = 25 * 60;
+        stopFocusInterval();
+        saveState();
+        renderFocus();
+        toast('Timer zurückgesetzt');
+      });
+
+      byId('addMilestoneBtn').addEventListener('click', () => {
+        const inp = byId('newMilestoneInput');
+        const title = inp.value.trim();
+        if (!title) return;
+        state.milestones.unshift({ id: `m_${Date.now()}`, title, done: false });
+        inp.value = '';
+        saveState();
+        renderFocus();
+        toast('Meilenstein hinzugefügt');
+      });
+
+      byId('milestoneList').addEventListener('click', e => {
+        const btn = e.target.closest('[data-toggle-ms]');
+        if (!btn) return;
+        const ms = (state.milestones || []).find(x => x.id === btn.dataset.toggleMs);
+        if (ms) {
+          ms.done = !ms.done;
+          saveState();
+          renderFocus();
+        }
+      });
+
+      // Reset Confirmation Bar
+      byId('openResetBtn').addEventListener('click', () => {
+        byId('resetConfirmBar').classList.remove('hidden');
+      });
+      byId('cancelResetBtn').addEventListener('click', () => {
+        byId('resetConfirmBar').classList.add('hidden');
+      });
+      byId('confirmResetBtn').addEventListener('click', () => {
+        state.focus.running = false;
+        stopFocusInterval();
+        try { localStorage.removeItem(STORAGE_KEY); } catch (_) { /* ignore */ }
+        state = defaultState();
+        saveState();
+        byId('resetConfirmBar').classList.add('hidden');
+        switchTab('heute');
+        toast('Alle Daten gelöscht');
+      });
+
+      // Backup & Restore Modal + Live Diff Preview
+      const backupModal = byId('backupModal');
+      const backupTextarea = byId('backupTextarea');
+      const importDiffBox = byId('importDiffBox');
+      const applyImportBtn = byId('applyImportBtn');
+
+      function computeImportDiff(parsed) {
+        const next = hydrateState(parsed);
+        const counts = s => ({
+          workouts: (s.workouts || []).length,
+          kite: (s.kiteSessions || []).length,
+          padel: (s.padelSessions || []).length,
+          milestones: (s.milestones || []).length
+        });
+        const cur = counts(state);
+        const nxt = counts(next);
+        const delta = (a, b) => (b - a >= 0 ? `+${b - a}` : `${b - a}`);
+        return {
+          next,
+          lines: [
+            `Schema: v${parsed?.schemaVersion ?? '?'} → normalisiert auf schemaVersion ${SCHEMA_VERSION}`,
+            `Training: ${cur.workouts} → ${nxt.workouts} (${delta(cur.workouts, nxt.workouts)})`,
+            `Kite: ${cur.kite} → ${nxt.kite} (${delta(cur.kite, nxt.kite)})`,
+            `Padel: ${cur.padel} → ${nxt.padel} (${delta(cur.padel, nxt.padel)})`,
+            `Meilensteine: ${cur.milestones} → ${nxt.milestones} (${delta(cur.milestones, nxt.milestones)})`
+          ]
+        };
+      }
+
+      function evaluateBackupTextarea() {
+        const rawText = backupTextarea.value.trim();
+        if (!rawText) {
+          pendingImport = null;
+          applyImportBtn.disabled = true;
+          importDiffBox.classList.add('hidden');
+          importDiffBox.innerHTML = '';
+          return;
+        }
+        try {
+          const parsed = JSON.parse(rawText);
+          if (!parsed || typeof parsed !== 'object') throw new Error('Kein JSON-Objekt');
+          const diff = computeImportDiff(parsed);
+          pendingImport = diff.next;
+          applyImportBtn.disabled = false;
+          importDiffBox.classList.remove('hidden');
+          importDiffBox.innerHTML = diff.lines.map(l => `<div>${esc(l)}</div>`).join('');
+        } catch (err) {
+          pendingImport = null;
+          applyImportBtn.disabled = true;
+          importDiffBox.classList.remove('hidden');
+          importDiffBox.innerHTML = `<div style="color:#fda4af;">Ungültiges JSON: ${esc(err?.message || 'Parse-Fehler')}</div>`;
+        }
+      }
+
+      byId('openBackupBtn').addEventListener('click', () => {
+        backupTextarea.value = JSON.stringify(state, null, 2);
+        pendingImport = null;
+        applyImportBtn.disabled = true;
+        importDiffBox.classList.add('hidden');
+        backupModal.classList.remove('hidden');
+      });
+
+      byId('closeBackupBtn').addEventListener('click', () => {
+        backupModal.classList.add('hidden');
+      });
+
+      backupModal.addEventListener('click', e => {
+        if (e.target === backupModal) backupModal.classList.add('hidden');
+      });
+
+      byId('exportJsonBtn').addEventListener('click', () => {
+        const json = JSON.stringify(state, null, 2);
+        backupTextarea.value = json;
+        try {
+          const blob = new Blob([json], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `life-dashboard-v2.3-${todayISO()}.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+        } catch (_) { /* ignore */ }
+        toast('JSON exportiert');
+      });
+
+      byId('copyJsonBtn').addEventListener('click', () => {
+        const text = backupTextarea.value || JSON.stringify(state, null, 2);
+        backupTextarea.value = text;
+        try {
+          backupTextarea.select();
+          document.execCommand('copy');
+          toast('JSON kopiert');
+        } catch (_) {
+          toast('Kopieren nicht möglich');
+        }
+      });
+
+      byId('importFileInput').addEventListener('change', e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          backupTextarea.value = String(reader.result || '');
+          evaluateBackupTextarea();
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      backupTextarea.addEventListener('input', evaluateBackupTextarea);
+
+      applyImportBtn.addEventListener('click', () => {
+        if (!pendingImport) return;
+        state.focus.running = false;
+        stopFocusInterval();
+        state = pendingImport;
+        saveState();
+        backupModal.classList.add('hidden');
+        switchTab(state.activeTab || 'heute');
+        toast('Backup (schemaVersion 2) importiert');
+      });
+
+      // Init
+      const today = todayISO();
+      byId('workoutDateInput').value = today;
+      byId('kiteDateInput').value = today;
+      byId('padelDateInput').value = today;
+
+      // Render crisp 180x180 PNG fallback for iOS Home Screen icon reliability
+      (function ensureAppleTouchPng() {
+        try {
+          const link = byId('appleTouchIcon');
+          if (!link || !link.href.startsWith('data:image/svg+xml')) return;
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const canvas = document.createElement('canvas');
+              canvas.width = 180;
+              canvas.height = 180;
+              const ctx = canvas.getContext('2d');
+              if (!ctx) return;
+              ctx.drawImage(img, 0, 0, 180, 180);
+              link.href = canvas.toDataURL('image/png');
+            } catch (_) { /* keep SVG data URI */ }
+          };
+          img.src = link.href;
+        } catch (_) { /* ignore */ }
+      })();
+
+      switchTab(state.activeTab || 'heute');
+    })();
+  </script>
+</body>
+</html>
