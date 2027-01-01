@@ -1,0 +1,677 @@
+<!-- ... existing code ... -->
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+    .sport-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .sport-table th, .sport-table td {
+      padding: 9px 10px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      white-space: nowrap;
+    }
+    .sport-table th {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 800;
+    }
+    .sport-table tr:last-child td { border-bottom: none; }
+    .heatmap-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .heatmap-cell {
+      border-radius: 12px;
+      padding: 9px 6px;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.03);
+      font-variant-numeric: tabular-nums;
+    }
+    .chart-tooltip {
+      font-size: 11px;
+      color: #e4e4e7;
+      background: rgba(10, 10, 14, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 12px;
+      padding: 8px 11px;
+      font-variant-numeric: tabular-nums;
+    }
+    .modal-backdrop {
+      position: fixed;
+<!-- ... existing code ... -->
+    <!-- TAB 2: SPORT -->
+    <section id="tab-sport" class="tab-panel hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="glass-card accent-card" style="padding:18px;display:flex;flex-direction:column;gap:14px;">
+        <div class="between">
+          <div>
+            <h2 class="rubrik-title" style="margin:0;font-size:16px;font-weight:900;color:#bae6fd;">
+              <svg class="icon-svg" data-anim="anim-bounce" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+              Sport-Übersicht &amp; Analytics
+            </h2>
+            <p id="sportRangeSubtitle" style="margin:2px 0 0;font-size:12px;color:var(--text-muted);">Training, Kite &amp; Padel kombiniert · Letzte 7 Tage</p>
+          </div>
+          <div class="row" style="gap:6px;">
+            <div id="sportRangeChips" class="row" style="gap:5px;">
+              <button type="button" data-sport-range="7d" class="pill active-pill" style="padding:5px 10px;font-size:11px;font-weight:800;">7 Tage</button>
+              <button type="button" data-sport-range="30d" class="pill" style="padding:5px 10px;font-size:11px;font-weight:800;">30 Tage</button>
+              <button type="button" data-sport-range="90d" class="pill" style="padding:5px 10px;font-size:11px;font-weight:800;">90 Tage</button>
+              <button type="button" data-sport-range="all" class="pill" style="padding:5px 10px;font-size:11px;font-weight:800;">Gesamt</button>
+            </div>
+            <div id="sportSummaryChips" class="row tabular"></div>
+          </div>
+        </div>
+
+        <!-- Erweiterte KPI-Kacheln -->
+        <div id="sportKpiGrid" class="grid-4 tabular" style="grid-template-columns:repeat(auto-fit,minmax(145px,1fr));">
+          <div class="sub-box">
+            <div class="field-label" style="margin:0;">Gesamtzeit</div>
+            <div id="sportKpiTime" style="font-size:18px;font-weight:900;color:#bae6fd;margin-top:3px;">0h 0m</div>
+          </div>
+          <div class="sub-box">
+            <div class="field-label" style="margin:0;">Sessions / Ø Dauer</div>
+            <div id="sportKpiSessions" style="font-size:18px;font-weight:900;margin-top:3px;">0 · 0m</div>
+          </div>
+          <div class="sub-box">
+            <div class="field-label" style="margin:0;">Ø Int. / Rating</div>
+            <div id="sportKpiIntensity" style="font-size:18px;font-weight:900;color:#fde68a;margin-top:3px;">–</div>
+          </div>
+          <div class="sub-box">
+            <div class="field-label" style="margin:0;">Aktive Tage</div>
+            <div id="sportKpiActiveDays" style="font-size:18px;font-weight:900;color:#6ee7b7;margin-top:3px;">0</div>
+          </div>
+          <div class="sub-box">
+            <div class="field-label" style="margin:0;">Max. Gewicht (PR)</div>
+            <div id="sportKpiPrWeight" style="font-size:18px;font-weight:900;color:#fed7aa;margin-top:3px;">–</div>
+          </div>
+          <div class="sub-box">
+            <div class="field-label" style="margin:0;">Last / kcal (ca.)</div>
+            <div id="sportKpiLoadKcal" style="font-size:16px;font-weight:900;color:#ddd6fe;margin-top:4px;">0 · ~0</div>
+          </div>
+        </div>
+
+        <!-- Gestapelter Volumen-Chart + Hover-Tooltip -->
+        <div class="sub-box" style="display:flex;flex-direction:column;gap:8px;">
+          <div class="between">
+            <span style="font-size:11px;font-weight:800;color:#bae6fd;">Gestapeltes Volumen (Training / Kite / Padel)</span>
+            <div id="sportVolumeTooltip" class="chart-tooltip">Hovere oder tippe auf einen Balken für Details.</div>
+          </div>
+          <svg id="sportOverviewSvg" viewBox="0 0 640 205" style="width:100%;height:auto;display:block;"></svg>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <div class="between" style="font-size:11px;color:var(--text-muted);">
+            <span>Balance-Balken (Minuten im Zeitraum)</span>
+            <span id="sportBalanceLabel" class="tabular">0m / 0m / 0m</span>
+          </div>
+          <div id="sportBalanceBar" style="display:flex;height:12px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,0.08);"></div>
+        </div>
+      </div>
+
+      <!-- Intensitäts- & Rating-Verlauf + Wochentags-Heatmap -->
+      <div class="grid-2">
+        <div class="glass-card accent-card" style="padding:18px;display:flex;flex-direction:column;gap:10px;">
+          <div class="between">
+            <h3 class="rubrik-title" style="margin:0;font-size:14px;font-weight:900;color:#fde68a;">Intensitäts- &amp; Rating-Verlauf</h3>
+            <span id="sportTrendTooltip" class="tabular" style="font-size:11px;color:var(--text-muted);">–</span>
+          </div>
+          <div class="sub-box">
+            <svg id="sportIntensitySvg" viewBox="0 0 640 175" style="width:100%;height:auto;display:block;"></svg>
+          </div>
+        </div>
+
+        <div class="glass-card accent-card" style="padding:18px;display:flex;flex-direction:column;gap:10px;">
+          <div class="between">
+            <h3 class="rubrik-title" style="margin:0;font-size:14px;font-weight:900;color:#a7f3d0;">Wochentags-Heatmap (Mo–So)</h3>
+            <span id="sportHeatmapPeak" class="tabular" style="font-size:11px;color:var(--text-muted);">Peak: –</span>
+          </div>
+          <div id="sportWeekdayHeatmap" class="heatmap-grid"></div>
+        </div>
+      </div>
+
+      <!-- Disziplin-Vergleichs-Tabelle -->
+      <div class="glass-card accent-card" style="padding:18px;display:flex;flex-direction:column;gap:10px;">
+        <div class="between">
+          <h3 class="rubrik-title" style="margin:0;font-size:14px;font-weight:900;">Disziplin-Vergleich (inkl. Trend zum Vorzeitraum)</h3>
+          <span id="sportComparisonDelta" class="tabular" style="font-size:11px;color:var(--text-muted);">–</span>
+        </div>
+        <div class="sub-box" style="overflow-x:auto;padding:0;">
+          <table class="sport-table">
+            <thead>
+              <tr>
+                <th>Disziplin</th>
+                <th>Sessions</th>
+                <th>Minuten</th>
+                <th>Anteil</th>
+                <th>Ø Dauer</th>
+                <th>Ø Int./★</th>
+                <th>Trend</th>
+              </tr>
+            </thead>
+            <tbody id="sportComparisonBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Kraft- & Trainings-Report + Kite- & Padel-Report -->
+      <div class="grid-2">
+        <div class="glass-card accent-card" style="padding:18px;display:flex;flex-direction:column;gap:12px;">
+          <div class="between">
+            <h3 class="rubrik-title" style="margin:0;font-size:14px;font-weight:900;color:#fed7aa;">Kraft- &amp; Trainings-Report</h3>
+            <span id="sportTrainingSubcatCount" class="tabular" style="font-size:11px;color:var(--text-muted);">0 Kategorien</span>
+          </div>
+          <div id="sportTrainingSubcats" style="display:flex;flex-direction:column;gap:6px;"></div>
+          <div class="sub-box" style="display:flex;flex-direction:column;gap:6px;">
+            <div class="between">
+              <span style="font-size:11px;font-weight:800;color:#fed7aa;">Kraft-PR-Verlauf (kg)</span>
+              <span id="sportPrLatest" class="tabular" style="font-size:11px;color:var(--text-muted);">–</span>
+            </div>
+            <svg id="sportPrSvg" viewBox="0 0 600 130" style="width:100%;height:auto;display:block;"></svg>
+          </div>
+        </div>
+
+        <div class="glass-card accent-card" style="padding:18px;display:flex;flex-direction:column;gap:12px;">
+          <div class="between">
+            <h3 class="rubrik-title" style="margin:0;font-size:14px;font-weight:900;color:#99f6e4;">Kite- &amp; Padel-Report</h3>
+            <span style="font-size:11px;color:var(--text-muted);">Spots · Wind · Gear · Courts</span>
+          </div>
+          <div class="grid-2" style="gap:8px;">
+            <div class="sub-box">
+              <div class="field-label" style="margin:0 0 4px;">Top Kite-Spots</div>
+              <div id="sportKiteSpots" style="font-size:12px;color:#e4e4e7;display:flex;flex-direction:column;gap:3px;"></div>
+            </div>
+            <div class="sub-box">
+              <div class="field-label" style="margin:0 0 4px;">Wind-Verteilung</div>
+              <div id="sportKiteWinds" style="font-size:12px;color:#e4e4e7;display:flex;flex-direction:column;gap:3px;"></div>
+            </div>
+            <div class="sub-box">
+              <div class="field-label" style="margin:0 0 4px;">Gear-Laufzeit-Ranking</div>
+              <div id="sportKiteGear" style="font-size:12px;color:#99f6e4;display:flex;flex-direction:column;gap:3px;"></div>
+            </div>
+            <div class="sub-box">
+              <div class="field-label" style="margin:0 0 4px;">Padel Court-Verteilung</div>
+              <div id="sportPadelCourts" style="font-size:12px;color:#a7f3d0;display:flex;flex-direction:column;gap:3px;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Textbasierter Sport-Bericht & Export -->
+      <div class="glass-card accent-card" style="padding:18px;display:flex;flex-direction:column;gap:10px;">
+        <div class="between">
+          <h3 class="rubrik-title" style="margin:0;font-size:14px;font-weight:900;color:#bae6fd;">Kompakter Sport-Bericht &amp; Insights</h3>
+          <div class="row" style="gap:6px;">
+            <button id="copySportReportBtn" type="button" class="pill" style="padding:6px 12px;font-size:11px;font-weight:800;color:#fde68a;">Kompakter Bericht kopieren</button>
+            <button id="exportSportCsvBtn" type="button" class="pill" style="padding:6px 12px;font-size:11px;font-weight:800;color:#bae6fd;">CSV Export</button>
+            <button id="exportSportTxtBtn" type="button" class="copper-btn" style="padding:6px 12px;font-size:11px;">TXT Export</button>
+          </div>
+        </div>
+        <pre id="sportReportText" class="sub-box tabular" style="margin:0;white-space:pre-wrap;font-family:Inter,system-ui,sans-serif;font-size:12px;line-height:1.5;color:#e4e4e7;"></pre>
+      </div>
+
+      <div class="glass-card accent-card" style="padding:18px;display:flex;flex-direction:column;gap:10px;">
+        <div class="between">
+          <h3 class="rubrik-title" style="margin:0;font-size:14px;font-weight:900;">
+            <svg class="icon-svg" data-anim="anim-wiggle" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            Letzte Sessions (alle Disziplinen)
+          </h3>
+          <span id="sportRecentCount" class="tabular" style="font-size:11px;color:var(--text-muted);">0 Einträge</span>
+        </div>
+        <div id="sportRecentList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: TRAINING -->
+<!-- ... existing code ... -->
+      let workoutFilter = 'all';
+      let kiteFilter = 'all';
+      let padelFilter = 'all';
+      let sportRange = '7d';
+
+      let workoutType = 'Kraft';
+<!-- ... existing code ... -->
+      function weekCutoffISO() {
+        const d = new Date();
+        d.setDate(d.getDate() - 6);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function rangeWindow(rangeKey) {
+        const endISO = todayISO();
+        if (rangeKey === 'all') return { startISO: '', prevStartISO: '', prevEndISO: '', days: 30, label: 'Gesamt' };
+        const days = rangeKey === '30d' ? 30 : rangeKey === '90d' ? 90 : 7;
+        const start = new Date();
+        start.setDate(start.getDate() - (days - 1));
+        const prevEnd = new Date(start);
+        prevEnd.setDate(prevEnd.getDate() - 1);
+        const prevStart = new Date(prevEnd);
+        prevStart.setDate(prevStart.getDate() - (days - 1));
+        const fmt = dt => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+        return {
+          startISO: fmt(start),
+          prevStartISO: fmt(prevStart),
+          prevEndISO: fmt(prevEnd),
+          endISO,
+          days,
+          label: `Letzte ${days} Tage`
+        };
+      }
+
+      function estimateKcal(sport, duration, intensity) {
+        const mins = Math.max(0, Number(duration || 0));
+        const mult = 0.72 + (clamp(intensity, 1, 5, 3) - 1) * 0.16;
+        const baseRate = sport === 'Kite' ? 7.2 : sport === 'Padel' ? 8.0 : 6.4;
+        return Math.round(mins * baseRate * mult);
+      }
+<!-- ... existing code ... -->
+      function renderSport() {
+        document.querySelectorAll('[data-sport-range]').forEach(b => {
+          b.classList.toggle('active-pill', b.dataset.sportRange === sportRange);
+        });
+
+        const win = rangeWindow(sportRange);
+        byId('sportRangeSubtitle').textContent = `Training, Kite & Padel kombiniert · ${win.label}`;
+
+        const inRange = (item, startISO, endISO) => {
+          const dt = String(item.date || '');
+          if (!dt) return false;
+          if (startISO && dt < startISO) return false;
+          if (endISO && dt > endISO) return false;
+          return true;
+        };
+
+        const workoutsCur = (state.workouts || []).filter(x => inRange(x, win.startISO, win.endISO));
+        const kiteCur = (state.kiteSessions || []).filter(x => inRange(x, win.startISO, win.endISO));
+        const padelCur = (state.padelSessions || []).filter(x => inRange(x, win.startISO, win.endISO));
+
+        const workoutsPrev = sportRange === 'all' ? [] : (state.workouts || []).filter(x => inRange(x, win.prevStartISO, win.prevEndISO));
+        const kitePrev = sportRange === 'all' ? [] : (state.kiteSessions || []).filter(x => inRange(x, win.prevStartISO, win.prevEndISO));
+        const padelPrev = sportRange === 'all' ? [] : (state.padelSessions || []).filter(x => inRange(x, win.prevStartISO, win.prevEndISO));
+
+        const sumMin = arr => arr.reduce((a, b) => a + Number(b.duration || 0), 0);
+        const wMin = sumMin(workoutsCur);
+        const kMin = sumMin(kiteCur);
+        const pMin = sumMin(padelCur);
+        const totalMin = wMin + kMin + pMin;
+        const sumMinMax = Math.max(1, totalMin);
+
+        const allCur = [
+          ...workoutsCur.map(x => ({ ...x, sport: 'Training', score: Number(x.intensity || 3) })),
+          ...kiteCur.map(x => ({ ...x, sport: 'Kite', score: Number(x.rating || x.intensity || 3) })),
+          ...padelCur.map(x => ({ ...x, sport: 'Padel', score: Number(x.rating || 3) }))
+        ];
+        const allPrev = [
+          ...workoutsPrev.map(x => ({ ...x, sport: 'Training' })),
+          ...kitePrev.map(x => ({ ...x, sport: 'Kite' })),
+          ...padelPrev.map(x => ({ ...x, sport: 'Padel' }))
+        ];
+
+        const totalSessions = allCur.length;
+        const avgDur = totalSessions ? Math.round(totalMin / totalSessions) : 0;
+        const avgScore = totalSessions ? (allCur.reduce((a, b) => a + b.score, 0) / totalSessions).toFixed(1) : '–';
+        const activeDays = new Set(allCur.map(s => s.date).filter(Boolean)).size;
+        const maxKg = workoutsCur.reduce((m, w) => Math.max(m, parseLoadKg(w.load)), 0);
+        const totalKcal = allCur.reduce((a, s) => a + estimateKcal(s.sport, s.duration, s.score), 0);
+        const loadScore = Math.round(allCur.reduce((a, s) => a + Number(s.duration || 0) * Number(s.intensity || s.rating || 3), 0) / 10);
+
+        byId('sportKpiTime').textContent = `${Math.floor(totalMin / 60)}h ${totalMin % 60}m`;
+        byId('sportKpiSessions').textContent = `${totalSessions} · ${avgDur}m`;
+        byId('sportKpiIntensity').textContent = totalSessions ? `${avgScore} / 5` : '–';
+        byId('sportKpiActiveDays').textContent = String(activeDays);
+        byId('sportKpiPrWeight').textContent = maxKg > 0 ? `${maxKg} kg` : '–';
+        byId('sportKpiLoadKcal').textContent = `${loadScore} · ~${totalKcal}`;
+
+        byId('sportSummaryChips').innerHTML = `
+          <span class="chip" style="background:rgba(249,115,22,0.16);color:#fed7aa;">Training ${wMin}m</span>
+          <span class="chip" style="background:rgba(45,212,191,0.16);color:#99f6e4;">Kite ${kMin}m</span>
+          <span class="chip" style="background:rgba(52,211,153,0.16);color:#6ee7b7;">Padel ${pMin}m</span>
+        `;
+        byId('sportBalanceLabel').textContent = `${wMin}m / ${kMin}m / ${pMin}m`;
+        byId('sportBalanceBar').innerHTML = `
+          <div style="width:${(wMin / sumMinMax) * 100}%;background:#f97316;"></div>
+          <div style="width:${(kMin / sumMinMax) * 100}%;background:#2dd4bf;"></div>
+          <div style="width:${(pMin / sumMinMax) * 100}%;background:#34d399;"></div>
+        `;
+
+        // Gestapelter Volumen-Chart (max 14 Buckets bei langen Zeiträumen)
+        const bucketCount = sportRange === '7d' ? 7 : sportRange === '30d' ? 10 : 12;
+        const buckets = [];
+        if (sportRange === '7d') {
+          for (let i = 6; i >= 0; i--) {
+            const d = new Date();
+            d.setDate(d.getDate() - i);
+            const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            buckets.push({ label: iso.slice(5), from: iso, to: iso });
+          }
+        } else {
+          const datesSorted = allCur.map(s => s.date).filter(Boolean).sort();
+          const startStr = win.startISO || datesSorted[0] || todayISO();
+          const endStr = todayISO();
+          const startMs = Date.parse(`${startStr}T00:00:00`);
+          const endMs = Date.parse(`${endStr}T00:00:00`);
+          const spanDays = Math.max(bucketCount, Math.round((endMs - startMs) / 86400000) + 1);
+          const step = spanDays / bucketCount;
+          for (let b = 0; b < bucketCount; b++) {
+            const fDate = new Date(startMs + Math.floor(b * step) * 86400000);
+            const tDate = new Date(startMs + Math.min(spanDays - 1, Math.floor((b + 1) * step) - 1) * 86400000);
+            const fmt = dt => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+            const fIso = fmt(fDate);
+            const tIso = fmt(tDate);
+            buckets.push({ label: fIso.slice(5), from: fIso, to: tIso });
+          }
+        }
+
+        const bucketData = buckets.map(b => {
+          const wm = workoutsCur.filter(x => x.date >= b.from && x.date <= b.to).reduce((a, x) => a + Number(x.duration || 0), 0);
+          const km = kiteCur.filter(x => x.date >= b.from && x.date <= b.to).reduce((a, x) => a + Number(x.duration || 0), 0);
+          const pm = padelCur.filter(x => x.date >= b.from && x.date <= b.to).reduce((a, x) => a + Number(x.duration || 0), 0);
+          const items = allCur.filter(x => x.date >= b.from && x.date <= b.to);
+          const avgS = items.length ? (items.reduce((a, x) => a + x.score, 0) / items.length).toFixed(1) : null;
+          return { ...b, wm, km, pm, total: wm + km + pm, count: items.length, avgS };
+        });
+
+        const maxVol = Math.max(60, ...bucketData.map(d => d.total));
+        const svg = byId('sportOverviewSvg');
+        const colW = Math.max(18, Math.min(72, Math.floor(580 / bucketData.length) - 8));
+        const gap = (600 - colW * bucketData.length) / Math.max(1, bucketData.length);
+        svg.innerHTML = bucketData.map((d, idx) => {
+          const x = 24 + idx * (colW + gap);
+          const hW = (d.wm / maxVol) * 136;
+          const hK = (d.km / maxVol) * 136;
+          const hP = (d.pm / maxVol) * 136;
+          const yP = 166 - hP;
+          const yK = yP - hK;
+          const yW = yK - hW;
+          return `
+            <g class="sport-vol-bar" data-vol-idx="${idx}" style="cursor:pointer;">
+              <rect x="${x}" y="24" width="${colW}" height="148" rx="6" fill="rgba(255,255,255,0.02)" />
+              <rect x="${x}" y="${yW}" width="${colW}" height="${hW}" rx="4" fill="#f97316" />
+              <rect x="${x}" y="${yK}" width="${colW}" height="${hK}" rx="4" fill="#2dd4bf" />
+              <rect x="${x}" y="${yP}" width="${colW}" height="${hP}" rx="4" fill="#34d399" />
+              <text x="${x + colW / 2}" y="190" text-anchor="middle" fill="#a1a1aa" font-size="10">${esc(d.label)}</text>
+            </g>
+          `;
+        }).join('');
+
+        const volTip = byId('sportVolumeTooltip');
+        svg.querySelectorAll('.sport-vol-bar').forEach(g => {
+          const handler = () => {
+            const d = bucketData[Number(g.dataset.volIdx)];
+            if (!d) return;
+            volTip.textContent = `${d.from === d.to ? d.from : `${d.from}–${d.to}`}: ${d.total} min (${d.count}x · T:${d.wm}m / K:${d.km}m / P:${d.pm}m${d.avgS ? ` · Ø ${d.avgS}` : ''})`;
+          };
+          g.addEventListener('mouseenter', handler);
+          g.addEventListener('click', handler);
+        });
+
+        // Intensitäts- & Rating-Verlauf (SVG Linie + Punkte)
+        const intSvg = byId('sportIntensitySvg');
+        const pts = bucketData.filter(d => d.avgS !== null);
+        if (!pts.length) {
+          intSvg.innerHTML = '<text x="320" y="92" text-anchor="middle" fill="#71717a" font-size="13">Keine Intensitäts-/Rating-Daten im Zeitraum</text>';
+          byId('sportTrendTooltip').textContent = '–';
+        } else {
+          const coords = bucketData.map((d, i) => {
+            const x = 36 + i * ((576) / Math.max(1, bucketData.length - 1));
+            const y = d.avgS !== null ? 142 - ((Number(d.avgS) - 1) / 4) * 104 : null;
+            return { x, y, d };
+          }).filter(c => c.y !== null);
+          const poly = coords.map(c => `${c.x},${c.y}`).join(' ');
+          intSvg.innerHTML = `
+            <line x1="30" y1="142" x2="616" y2="142" stroke="rgba(255,255,255,0.12)" stroke-width="1" />
+            <line x1="30" y1="38" x2="616" y2="38" stroke="rgba(255,255,255,0.06)" stroke-dasharray="4 4" stroke-width="1" />
+            <polyline fill="none" stroke="#fbbf24" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${poly}" />
+            ${coords.map(c => `
+              <circle cx="${c.x}" cy="${c.y}" r="5.5" fill="#09090b" stroke="#fbbf24" stroke-width="2.5" style="cursor:pointer;" data-int-label="${esc(`${c.d.label}: Ø ${c.d.avgS} / 5 (${c.d.count}x)`)}" />
+            `).join('')}
+            <text x="26" y="42" fill="#a1a1aa" font-size="10">5.0</text>
+            <text x="26" y="145" fill="#a1a1aa" font-size="10">1.0</text>
+          `;
+          const lastPt = coords[coords.length - 1];
+          byId('sportTrendTooltip').textContent = `${lastPt.d.label}: Ø ${lastPt.d.avgS} / 5`;
+          intSvg.querySelectorAll('circle[data-int-label]').forEach(c => {
+            const fn = () => { byId('sportTrendTooltip').textContent = c.getAttribute('data-int-label'); };
+            c.addEventListener('mouseenter', fn);
+            c.addEventListener('click', fn);
+          });
+        }
+
+        // Wochentags-Heatmap (Mo-So)
+        const dayNames = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+        const dayTotals = [0, 0, 0, 0, 0, 0, 0];
+        const dayCounts = [0, 0, 0, 0, 0, 0, 0];
+        allCur.forEach(s => {
+          const dt = new Date(`${s.date}T12:00:00`);
+          if (Number.isNaN(dt.getTime())) return;
+          const idx = (dt.getDay() + 6) % 7;
+          dayTotals[idx] += Number(s.duration || 0);
+          dayCounts[idx] += 1;
+        });
+        const maxDay = Math.max(1, ...dayTotals);
+        const peakIdx = dayTotals.indexOf(Math.max(...dayTotals));
+        byId('sportHeatmapPeak').textContent = totalMin ? `Peak: ${dayNames[peakIdx]} (${dayTotals[peakIdx]}m)` : 'Peak: –';
+        byId('sportWeekdayHeatmap').innerHTML = dayNames.map((name, i) => {
+          const ratio = dayTotals[i] / maxDay;
+          const alpha = dayTotals[i] ? (0.14 + ratio * 0.55).toFixed(2) : '0.04';
+          return `
+            <div class="heatmap-cell" style="background:rgba(56,189,248,${alpha});border-color:${dayTotals[i] ? 'rgba(56,189,248,0.45)' : 'rgba(255,255,255,0.08)'};">
+              <div style="font-size:10px;font-weight:800;color:#e4e4e7;">${name}</div>
+              <div style="font-size:13px;font-weight:900;color:#bae6fd;margin-top:2px;">${dayTotals[i]}m</div>
+              <div style="font-size:10px;color:var(--text-muted);">${dayCounts[i]}x</div>
+            </div>
+          `;
+        }).join('');
+
+        // Disziplin-Vergleichs-Tabelle
+        const prevTotal = sumMin(workoutsPrev) + sumMin(kitePrev) + sumMin(padelPrev);
+        const deltaPct = sportRange === 'all' ? null : (prevTotal > 0 ? Math.round(((totalMin - prevTotal) / prevTotal) * 100) : (totalMin > 0 ? 100 : 0));
+        byId('sportComparisonDelta').textContent = deltaPct === null ? 'Vergleichszeitraum n/a' : `vs. Vorzeitraum: ${deltaPct >= 0 ? '+' : ''}${deltaPct}% (${prevTotal}m)`;
+
+        const rows = [
+          { name: 'Training', color: '#fed7aa', cur: workoutsCur, prev: workoutsPrev, scoreFn: x => Number(x.intensity || 3) },
+          { name: 'Kite', color: '#99f6e4', cur: kiteCur, prev: kitePrev, scoreFn: x => Number(x.rating || x.intensity || 3) },
+          { name: 'Padel', color: '#a7f3d0', cur: padelCur, prev: padelPrev, scoreFn: x => Number(x.rating || 3) }
+        ];
+        byId('sportComparisonBody').innerHTML = rows.map(r => {
+          const mins = sumMin(r.cur);
+          const prevM = sumMin(r.prev);
+          const share = totalMin ? Math.round((mins / totalMin) * 100) : 0;
+          const avgM = r.cur.length ? Math.round(mins / r.cur.length) : 0;
+          const avgR = r.cur.length ? (r.cur.reduce((a, x) => a + r.scoreFn(x), 0) / r.cur.length).toFixed(1) : '–';
+          let trendText = '–';
+          let trendColor = '#a1a1aa';
+          if (sportRange !== 'all') {
+            const diff = prevM > 0 ? Math.round(((mins - prevM) / prevM) * 100) : (mins > 0 ? 100 : 0);
+            trendText = `${diff >= 0 ? '+' : ''}${diff}%`;
+            trendColor = diff > 0 ? '#6ee7b7' : diff < 0 ? '#fda4af' : '#a1a1aa';
+          }
+          return `
+            <tr>
+              <td style="font-weight:800;color:${r.color};">${esc(r.name)}</td>
+              <td>${r.cur.length}</td>
+              <td>${mins} min</td>
+              <td>${share}%</td>
+              <td>${avgM} min</td>
+              <td>${avgR}</td>
+              <td style="font-weight:800;color:${trendColor};">${trendText}</td>
+            </tr>
+          `;
+        }).join('');
+
+        // Kraft- & Trainings-Report
+        const subMap = new Map();
+        workoutsCur.forEach(w => {
+          const key = w.subcategory || w.type || 'Training';
+          const cur = subMap.get(key) || { count: 0, mins: 0 };
+          cur.count += 1;
+          cur.mins += Number(w.duration || 0);
+          subMap.set(key, cur);
+        });
+        const sortedSub = Array.from(subMap.entries()).sort((a, b) => b[1].mins - a[1].mins).slice(0, 5);
+        byId('sportTrainingSubcatCount').textContent = `${subMap.size} Kategorien`;
+        byId('sportTrainingSubcats').innerHTML = sortedSub.map(([k, v]) => `
+          <div class="sub-box between tabular" style="padding:8px 11px;">
+            <span style="font-size:12px;font-weight:800;color:#fed7aa;">${esc(k)}</span>
+            <span style="font-size:11px;color:var(--text-muted);">${v.mins} min · ${v.count}x</span>
+          </div>
+        `).join('') || '<p style="margin:0;font-size:12px;color:var(--text-muted);">Keine Trainings im Zeitraum.</p>';
+
+        const prPts = workoutsCur
+          .map(w => ({ date: w.date || '', kg: parseLoadKg(w.load), label: w.subcategory || w.type || 'Kraft' }))
+          .filter(p => p.kg > 0)
+          .sort((a, b) => a.date.localeCompare(b.date));
+        const prSvg = byId('sportPrSvg');
+        if (!prPts.length) {
+          prSvg.innerHTML = '<text x="300" y="70" text-anchor="middle" fill="#71717a" font-size="12">Keine Gewichts-PRs im Zeitraum</text>';
+          byId('sportPrLatest').textContent = '–';
+        } else {
+          const maxPr = Math.max(...prPts.map(p => p.kg));
+          const minPr = Math.min(...prPts.map(p => p.kg));
+          const span = Math.max(1, maxPr - minPr);
+          const coords = prPts.map((p, i) => {
+            const x = 36 + i * (528 / Math.max(1, prPts.length - 1));
+            const y = 104 - ((p.kg - minPr) / span) * 74;
+            return { x, y, p };
+          });
+          prSvg.innerHTML = `
+            <polyline fill="none" stroke="#f97316" stroke-width="2.5" points="${coords.map(c => `${c.x},${c.y}`).join(' ')}" />
+            ${coords.map(c => `<circle cx="${c.x}" cy="${c.y}" r="4.5" fill="#fed7aa" />`).join('')}
+          `;
+          const last = prPts[prPts.length - 1];
+          byId('sportPrLatest').textContent = `${last.kg} kg (${last.label})`;
+        }
+
+        // Kite- & Padel-Report
+        const rankList = (items, limit = 4) => {
+          const m = new Map();
+          items.forEach(x => { if (x) m.set(x, (m.get(x) || 0) + 1); });
+          return Array.from(m.entries()).sort((a, b) => b[1] - a[1]).slice(0, limit);
+        };
+        const renderMiniList = (id, pairs, suffix = 'x') => {
+          byId(id).innerHTML = pairs.length
+            ? pairs.map(([k, v]) => `<div class="between tabular"><span>${esc(k)}</span><span style="color:var(--text-muted);">${v}${suffix}</span></div>`).join('')
+            : '<span style="color:var(--text-muted);">Keine Daten</span>';
+        };
+        renderMiniList('sportKiteSpots', rankList(kiteCur.flatMap(k => (k.spotTags && k.spotTags.length ? k.spotTags : [k.spot]))));
+        renderMiniList('sportKiteWinds', rankList(kiteCur.flatMap(k => k.windTags || [])));
+        const gearMins = new Map();
+        kiteCur.forEach(k => (k.gearTags || []).forEach(g => gearMins.set(g, (gearMins.get(g) || 0) + Number(k.duration || 0))));
+        renderMiniList('sportKiteGear', Array.from(gearMins.entries()).sort((a, b) => b[1] - a[1]).slice(0, 4), 'm');
+        renderMiniList('sportPadelCourts', rankList(padelCur.flatMap(p => (p.courtTags && p.courtTags.length ? p.courtTags : [p.court]))));
+
+        // Textbasierter Sport-Bericht & Insights
+        const topSport = wMin >= kMin && wMin >= pMin ? 'Training' : kMin >= wMin && kMin >= pMin ? 'Kite' : 'Padel';
+        const balanceNote = totalMin === 0
+          ? 'Noch keine Daten im Zeitraum.'
+          : Math.max(wMin, kMin, pMin) / totalMin > 0.65
+            ? `Starke Konzentration auf ${topSport} (${Math.round((Math.max(wMin, kMin, pMin) / totalMin) * 100)}%).`
+            : 'Ausgewogene Verteilung über die Disziplinen.';
+        const deloadNote = Number(avgScore) >= 4.2 || totalMin >= 540
+          ? 'Deload-Indikator: Hohe Intensität/Volumen – Erholung einplanen.'
+          : 'Erholungs-Indikator: Im grünen Bereich.';
+
+        const reportLines = [
+          `Sport-Bericht (${win.label})`,
+          `• Volumen: ${totalMin} min (${totalSessions} Sessions, Ø ${avgDur} min, ${activeDays} aktive Tage)`,
+          `• Last & Energie: Last-Score ${loadScore} · ca. ${totalKcal} kcal · Max. Gewicht ${maxKg > 0 ? `${maxKg} kg` : '–'}`,
+          `• Disziplinen: Training ${wMin}m (${workoutsCur.length}x) · Kite ${kMin}m (${kiteCur.length}x) · Padel ${pMin}m (${padelCur.length}x)`,
+          `• Insight Balance: ${balanceNote}`,
+          `• Insight Last: ${deloadNote}`
+        ];
+        byId('sportReportText').textContent = reportLines.join('\n');
+
+        const all = getAllSessions().filter(s => inRange(s, win.startISO, win.endISO)).slice(0, 12);
+        byId('sportRecentCount').textContent = `${all.length} Einträge`;
+        byId('sportRecentList').innerHTML = all.map(s => `
+          <div class="sub-box between" style="gap:10px;">
+            <div style="min-width:0;">
+              <div class="row" style="gap:6px;">
+                <span class="chip" style="background:rgba(245,158,11,0.16);color:#fde68a;">${esc(s.sport)}</span>
+                <span style="font-size:12px;font-weight:800;">${esc(s.label)}</span>
+                ${s.load ? `<span class="tabular" style="font-size:11px;color:#fde68a;">${esc(formatWorkoutLoad(s.load))}</span>` : ''}
+                <span class="tabular" style="font-size:11px;color:var(--text-muted);">${esc(s.date)} · ${s.duration} min</span>
+              </div>
+            </div>
+            <button type="button" data-dup-sport="${esc(s.sport)}:${esc(s.id)}" class="pill" style="padding:5px 10px;font-size:11px;font-weight:700;color:#fde68a;">Duplizieren</button>
+          </div>
+        `).join('') || '<p style="margin:0;font-size:12px;color:var(--text-muted);">Noch keine Sessions im gewählten Zeitraum.</p>';
+      }
+<!-- ... existing code ... -->
+      // Sport handlers
+      byId('sportRangeChips').addEventListener('click', e => {
+        const btn = e.target.closest('[data-sport-range]');
+        if (!btn) return;
+        sportRange = btn.dataset.sportRange;
+        renderSport();
+      });
+
+      function copyPlainText(text, successMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (_) {}
+        document.body.removeChild(ta);
+        toast(successMsg);
+      }
+
+      function downloadTextFile(filename, content, mime) {
+        try {
+          const blob = new Blob([content], { type: mime });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          a.click();
+          URL.revokeObjectURL(url);
+        } catch (_) {}
+      }
+
+      byId('copySportReportBtn').addEventListener('click', () => {
+        copyPlainText(byId('sportReportText').textContent || '', 'Kompakter Sport-Bericht kopiert');
+      });
+
+      byId('exportSportTxtBtn').addEventListener('click', () => {
+        const txt = byId('sportReportText').textContent || '';
+        downloadTextFile(`sport-bericht-${sportRange}-${todayISO()}.txt`, txt, 'text/plain;charset=utf-8');
+        toast('TXT-Bericht exportiert');
+      });
+
+      byId('exportSportCsvBtn').addEventListener('click', () => {
+        const win = rangeWindow(sportRange);
+        const rows = getAllSessions().filter(s => {
+          const dt = String(s.date || '');
+          return dt && (!win.startISO || dt >= win.startISO) && (!win.endISO || dt <= win.endISO);
+        });
+        const csvCell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const lines = [
+          ['Datum', 'Disziplin', 'Label', 'Dauer_min', 'Intensitaet_Rating', 'Gewicht', 'Notizen'].map(csvCell).join(';'),
+          ...rows.map(s => [
+            s.date || '',
+            s.sport || '',
+            s.label || '',
+            Number(s.duration || 0),
+            Number(s.rating || s.intensity || 0),
+            s.load || '',
+            s.notes || ''
+          ].map(csvCell).join(';'))
+        ];
+        downloadTextFile(`sport-sessions-${sportRange}-${todayISO()}.csv`, lines.join('\n'), 'text/csv;charset=utf-8');
+        toast('CSV-Export gestartet');
+      });
+
+      byId('sportRecentList').addEventListener('click', e => {
+<!-- ... existing code ... -->
