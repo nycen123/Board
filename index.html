@@ -1,0 +1,2000 @@
+<!DOCTYPE html>
+<html lang="de" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0d0d0f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Life Board" />
+  <link id="appFavicon" rel="icon" type="image/png" href="./apple-touch-icon.png?v=2" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2" />
+  <title>Life Dashboard v2.4</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-base: #060608;
+      --surface-1: rgba(24, 24, 30, 0.82);
+      --surface-2: rgba(11, 11, 16, 0.92);
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --border-highlight: rgba(255, 255, 255, 0.16);
+      --border-amber: rgba(251, 191, 36, 0.55);
+      --text-main: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --amber-1: #fbbf24;
+      --amber-2: #d97706;
+      --amber-3: #92400e;
+
+      --acc-heute: #fbbf24;
+      --acc-sport: #38bdf8;
+      --acc-training: #f97316;
+      --acc-kite: #2dd4bf;
+      --acc-padel: #34d399;
+      --acc-fokus: #a78bfa;
+
+      --active-accent: var(--acc-heute);
+      --active-glow-1: rgba(251, 191, 36, 0.24);
+      --active-glow-2: rgba(217, 119, 6, 0.16);
+      --active-border: rgba(251, 191, 36, 0.42);
+    }
+
+    body[data-theme="heute"] { --active-accent: #fbbf24; --active-glow-1: rgba(251, 191, 36, 0.24); --active-glow-2: rgba(217, 119, 6, 0.15); --active-border: rgba(251, 191, 36, 0.45); }
+    body[data-theme="sport"] { --active-accent: #38bdf8; --active-glow-1: rgba(56, 189, 248, 0.24); --active-glow-2: rgba(14, 165, 233, 0.14); --active-border: rgba(56, 189, 248, 0.45); }
+    body[data-theme="training"] { --active-accent: #f97316; --active-glow-1: rgba(249, 115, 22, 0.25); --active-glow-2: rgba(234, 88, 12, 0.14); --active-border: rgba(249, 115, 22, 0.45); }
+    body[data-theme="kite"] { --active-accent: #2dd4bf; --active-glow-1: rgba(45, 212, 191, 0.24); --active-glow-2: rgba(20, 184, 166, 0.15); --active-border: rgba(45, 212, 191, 0.48); }
+    body[data-theme="padel"] { --active-accent: #34d399; --active-glow-1: rgba(52, 211, 153, 0.24); --active-glow-2: rgba(16, 185, 129, 0.15); --active-border: rgba(52, 211, 153, 0.48); }
+    body[data-theme="fokus"] { --active-accent: #a78bfa; --active-glow-1: rgba(167, 139, 250, 0.25); --active-glow-2: rgba(139, 92, 246, 0.15); --active-border: rgba(167, 139, 250, 0.48); }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 12% 4%, var(--active-glow-1), transparent 38%),
+        radial-gradient(circle at 88% 12%, var(--active-glow-2), transparent 44%),
+        radial-gradient(circle at 50% 95%, rgba(255, 255, 255, 0.03), transparent 45%);
+      transition: background 0.55s ease;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 14px 14px 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    @media (min-width: 640px) {
+      .app-shell { padding: 20px 20px 68px; gap: 14px; }
+    }
+
+    .glass-card {
+      position: relative;
+      background: linear-gradient(155deg, var(--surface-1), var(--surface-2));
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-subtle);
+      border-top-color: var(--border-highlight);
+      border-radius: 24px;
+      box-shadow: 0 22px 46px -26px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+      transition: transform 0.22s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .glass-card:hover { border-color: rgba(255, 255, 255, 0.14); }
+
+    .accent-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--card-accent, var(--active-accent)), transparent);
+      opacity: 0.9;
+    }
+    #tab-heute { --card-accent: var(--acc-heute); }
+    #tab-sport { --card-accent: var(--acc-sport); }
+    #tab-training { --card-accent: var(--acc-training); }
+    #tab-kite { --card-accent: var(--acc-kite); }
+    #tab-padel { --card-accent: var(--acc-padel); }
+    #tab-fokus { --card-accent: var(--acc-fokus); }
+
+    /* Kompakte, überlagerungsfreie Hero-Header Optik */
+    .hero-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      align-items: center;
+      gap: 12px 14px;
+      padding: 14px 16px;
+      border-color: color-mix(in srgb, var(--active-accent) 28%, rgba(255,255,255,0.09));
+      background:
+        radial-gradient(circle at 82% 50%, color-mix(in srgb, var(--active-accent) 16%, transparent), transparent 55%),
+        linear-gradient(140deg, rgba(24, 24, 30, 0.9), rgba(10, 10, 15, 0.96));
+    }
+    @media (max-width: 780px) {
+      .hero-header {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+          "left stage"
+          "right right";
+        padding: 12px 14px;
+        gap: 10px 12px;
+      }
+      .hero-left { grid-area: left; }
+      .hero-stage { grid-area: stage; }
+      .hero-right { grid-area: right; justify-content: flex-start; }
+    }
+    .hero-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .hero-logo-box {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      flex-shrink: 0;
+      overflow: hidden;
+      border: 1px solid color-mix(in srgb, var(--active-accent) 38%, rgba(255,255,255,0.18));
+      background: linear-gradient(135deg, #fde68a 0%, #fbbf24 55%, #b45309 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hero-logo-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .hero-logo-fallback {
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 15px; color: #09090b;
+    }
+    .hero-mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--active-accent);
+      background: color-mix(in srgb, var(--active-accent) 14%, rgba(0,0,0,0.45));
+      border: 1px solid color-mix(in srgb, var(--active-accent) 36%, transparent);
+    }
+    .hero-mode-dot {
+      width: 6px; height: 6px; border-radius: 999px;
+      background: var(--active-accent);
+      box-shadow: 0 0 8px var(--active-accent);
+    }
+    .hero-stage {
+      position: relative;
+      width: 98px;
+      height: 62px;
+      border-radius: 18px;
+      border: 1px solid color-mix(in srgb, var(--active-accent) 42%, rgba(255,255,255,0.16));
+      background:
+        radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--active-accent) 26%, transparent), rgba(8,8,13,0.72) 72%),
+        linear-gradient(155deg, rgba(255,255,255,0.09), rgba(255,255,255,0.01));
+      box-shadow:
+        0 10px 24px -14px rgba(0,0,0,0.9),
+        0 0 0 1px rgba(255,255,255,0.04) inset,
+        0 0 24px -8px color-mix(in srgb, var(--active-accent) 45%, transparent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 5px;
+      flex-shrink: 0;
+      transform-style: preserve-3d;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .hero-stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: linear-gradient(125deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.04) 36%, transparent 62%);
+      opacity: 0.72;
+    }
+    .hero-stage::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 21px;
+      pointer-events: none;
+      border: 1.5px solid color-mix(in srgb, var(--active-accent) 65%, transparent);
+      opacity: 0;
+      transform: scale(0.94);
+    }
+    .hero-stage:hover {
+      border-color: var(--active-accent);
+      box-shadow:
+        0 14px 28px -12px rgba(0,0,0,0.95),
+        0 0 28px -5px color-mix(in srgb, var(--active-accent) 62%, transparent);
+    }
+    .hero-stage .hero-scene-tag {
+      position: absolute;
+      bottom: 4px;
+      right: 6px;
+      z-index: 2;
+      font-size: 8.5px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 1px 5px;
+      border-radius: 999px;
+      color: var(--active-accent);
+      background: rgba(9, 9, 14, 0.78);
+      border: 1px solid color-mix(in srgb, var(--active-accent) 36%, transparent);
+      opacity: 0.85;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      pointer-events: none;
+    }
+    .hero-stage:hover .hero-scene-tag { opacity: 1; transform: translateY(-1px); }
+    .hero-stage[data-scene="pulse"] { box-shadow: 0 12px 26px -12px rgba(0,0,0,0.95), 0 0 32px -4px color-mix(in srgb, var(--active-accent) 72%, transparent); }
+    .hero-stage[data-scene="overdrive"] { border-color: var(--active-accent); box-shadow: 0 14px 30px -10px rgba(0,0,0,0.98), 0 0 38px -2px color-mix(in srgb, var(--active-accent) 85%, transparent); }
+    @media (max-width: 780px) {
+      .hero-stage { width: 82px; height: 54px; }
+      .hero-stage .hero-scene-tag { font-size: 7.5px; bottom: 3px; right: 5px; }
+    }
+    .hero-svg-wrap { position: relative; z-index: 1; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+    .hero-pop { animation: heroPop 0.52s cubic-bezier(0.34, 1.56, 0.64, 1) !important; }
+    .hero-stage.hero-burst::after { animation: heroRingBurst 0.62s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    @keyframes heroPop {
+      0% { transform: scale(0.9) rotate(-5deg); }
+      45% { transform: scale(1.13) rotate(4deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    @keyframes heroRingBurst {
+      0% { opacity: 0.92; transform: scale(0.95); }
+      100% { opacity: 0; transform: scale(1.24); }
+    }
+    @keyframes heroOrbit { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes heroFloat { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-2.5px); } }
+    @keyframes heroSpark { 0%, 100% { opacity: 0.45; transform: scale(0.9); } 50% { opacity: 1; transform: scale(1.22); } }
+    .hero-orbit { transform-origin: 48px 32px; animation: heroOrbit 11s linear infinite; }
+    .hero-float { animation: heroFloat 3.4s ease-in-out infinite; }
+    .hero-spark { transform-box: fill-box; transform-origin: center; animation: heroSpark 2.2s ease-in-out infinite; }
+    .hero-stage[data-scene="pulse"] .hero-orbit { animation-duration: 5.2s; }
+    .hero-stage[data-scene="overdrive"] .hero-orbit { animation-duration: 2.6s; }
+    .hero-stage[data-scene="overdrive"] .hero-float { animation-duration: 1.5s; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    @media (min-width: 640px) { .grid-2 { grid-template-columns: repeat(2, 1fr); } .grid-4 { grid-template-columns: repeat(4, 1fr); } }
+    @media (min-width: 840px) { .grid-3 { grid-template-columns: repeat(3, 1fr); } }
+    .progress-track { height: 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+    .chip { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 10px; font-weight: 700; border: 1px solid transparent; }
+    .sport-table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+    .sport-table th, .sport-table td { padding: 9px 10px; text-align: left; border-bottom: 1px solid rgba(255, 255, 255, 0.07); white-space: nowrap; }
+    .sport-table th { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); font-weight: 800; }
+    .heatmap-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+    .heatmap-cell { border-radius: 12px; padding: 9px 6px; text-align: center; border: 1px solid rgba(255, 255, 255, 0.08); background: rgba(255, 255, 255, 0.03); font-variant-numeric: tabular-nums; }
+    .chart-tooltip { font-size: 11px; color: #e4e4e7; background: rgba(10, 10, 14, 0.92); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 12px; padding: 7px 11px; font-variant-numeric: tabular-nums; }
+    .dist-row { display: flex; flex-direction: column; gap: 4px; }
+    .dist-bar-track { height: 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+    .dist-bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, 0.78); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .toast-box { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 70; padding: 10px 16px; border-radius: 16px; font-size: 12px; font-weight: 800; color: #fef3c7; border: 1px solid color-mix(in srgb, var(--active-accent) 45%, transparent); background: rgba(16, 16, 22, 0.96); }
+    .backup-due { border-color: rgba(251, 191, 36, 0.65) !important; color: #fde68a !important; }
+  </style>
+</head>
+<body data-theme="heute">
+  <div class="app-shell">
+    <!-- Runtime Error Banner -->
+    <div id="runtimeErrorBanner" class="glass-card between hidden" style="padding:12px 16px;border-color:rgba(244,63,94,0.55);color:#fecdd3;font-size:12px;">
+      <span id="runtimeErrorText"></span>
+      <button id="dismissErrorBtn" type="button" class="pill" style="padding:4px 10px;font-size:11px;font-weight:700;">OK</button>
+    </div>
+
+    <!-- Compact Non-Overlapping Hero-Header -->
+    <header id="heroHeader" class="glass-card hero-header">
+      <div class="hero-left">
+        <div class="hero-logo-box">
+          <img
+            src="./apple-touch-icon.png?v=2"
+            alt="Life Board Icon"
+            onload="this.nextElementSibling.classList.add('hidden');"
+            onerror="this.classList.add('hidden');this.nextElementSibling.classList.remove('hidden');"
+          />
+          <span class="hero-logo-fallback hidden">LD</span>
+        </div>
+        <div style="min-width:0;">
+          <div class="row" style="gap:7px;">
+            <h1 style="margin:0;font-size:19px;font-weight:900;letter-spacing:-0.025em;">Life Dashboard</h1>
+            <span id="heroModeBadge" class="hero-mode-badge">
+              <span class="hero-mode-dot"></span>
+              <span id="heroModeText">Heute-Modus</span>
+            </span>
+          </div>
+          <p id="headerDateLabel" style="margin:3px 0 0;font-size:12px;color:var(--text-muted);"></p>
+        </div>
+      </div>
+      <button id="heroIllustrationBtn" type="button" class="hero-stage" data-scene="aura" title="Klicken für Aura / Pulse / Overdrive" aria-label="Rubrik-Illustration wechseln und animieren">
+        <span id="heroIllustrationContainer" class="hero-svg-wrap"></span>
+        <span id="heroSceneTag" class="hero-scene-tag">Aura</span>
+      </button>
+
+      <div class="hero-right">
+        <div id="streakBadge" class="pill tabular" style="padding:6px 11px;font-size:12px;font-weight:800;color:#fde68a;cursor:default;">
+          <span id="streakFlames">🔥</span> <span id="streakDays">0d</span>
+        </div>
+        <button id="openBackupBtn" type="button" class="pill" style="padding:7px 12px;font-size:12px;font-weight:700;">
+          Backup <span id="backupReminderDot" class="hidden" style="color:#fbbf24;">•</span>
+        </button>
+        <button id="openResetBtn" type="button" class="pill" style="padding:7px 12px;font-size:12px;font-weight:700;color:#fda4af;">Reset</button>
+      </div>
+    </header>
+
+    <!-- Sticky Tab Navigation -->
+    <div class="nav-shell">
+      <nav id="tabNav" class="tab-nav" aria-label="Hauptnavigation">
+        <button type="button" data-tab="heute" class="pill tab-btn active-pill">
+          <span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></span>
+          <span>Heute</span>
+        </button>
+        <button type="button" data-tab="sport" class="pill tab-btn">
+          <span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 20h18"/><path d="M6 20v-6"/><path d="M12 20V8"/><path d="M18 20v-11"/></svg></span>
+          <span>Sport</span>
+        </button>
+        <button type="button" data-tab="training" class="pill tab-btn">
+          <span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9v6"/><path d="M18 9v6"/><path d="M3 10v4"/><path d="M21 10v4"/><path d="M6 12h12"/></svg></span>
+          <span>Training</span>
+        </button>
+        <button type="button" data-tab="kite" class="pill tab-btn">
+          <span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 20 11 12 19 4 11Z"/><path d="M12 19c0 2-1.5 3-3 3"/></svg></span>
+          <span>Kite</span>
+        </button>
+        <button type="button" data-tab="padel" class="pill tab-btn">
+          <span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5.5 5.5"/><circle cx="18.5" cy="6.5" r="1.5"/></svg></span>
+          <span>Padel</span>
+        </button>
+        <button type="button" data-tab="fokus" class="pill tab-btn">
+          <span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M9.5 2h5"/></svg></span>
+          <span>Fokus</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Inline Reset Confirmation -->
+    <div id="resetConfirmBar" class="glass-card between hidden" style="padding:12px 16px;border-color:rgba(244,63,94,0.45);">
+      <span style="font-size:12px;font-weight:700;color:#fecdd3;">Alle lokalen Daten (schemaVersion 2) wirklich unwiderruflich löschen?</span>
+      <div class="row">
+        <button id="cancelResetBtn" type="button" class="pill" style="padding:6px 12px;font-size:12px;font-weight:700;">Abbrechen</button>
+        <button id="confirmResetBtn" type="button" style="background:#f43f5e;color:#09090b;font-weight:900;border:none;border-radius:12px;padding:6px 12px;font-size:12px;cursor:pointer;">Endgültig löschen</button>
+      </div>
+    </div>
+
+    <!-- TAB 1: HEUTE -->
+    <section id="tab-heute" class="tab-panel" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="grid-3">
+        <!-- Hydration -->
+        <div class="glass-card accent-card" style="padding:16px;display:flex;flex-direction:column;gap:11px;">
+          <div class="between">
+            <h2 style="margin:0;font-size:14px;font-weight:900;color:#fde68a;">Hydration</h2>
+            <span id="hydrationPct" class="tabular" style="font-size:12px;font-weight:800;color:#fbbf24;">0%</span>
+          </div>
+          <div class="between">
+            <span id="hydrationAmount" class="tabular" style="font-size:24px;font-weight:900;">0 ml</span>
+            <div class="row" style="gap:5px;">
+              <button id="hydrationGoalMinus" type="button" class="pill" style="width:28px;height:28px;font-weight:900;">−</button>
+              <span id="hydrationGoalLabel" class="tabular" style="font-size:12px;font-weight:700;color:#d4d4d8;min-width:74px;text-align:center;">Ziel 2500 ml</span>
+              <button id="hydrationGoalPlus" type="button" class="pill" style="width:28px;height:28px;font-weight:900;">+</button>
+            </div>
+          </div>
+          <div class="progress-track"><div id="hydrationBar" class="progress-fill" style="width:0%;background:linear-gradient(90deg,#38bdf8,#0284c7);"></div></div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">
+            <button type="button" data-water-delta="-250" class="pill" style="padding:8px 4px;font-size:11px;font-weight:800;color:#fca5a5;">−250</button>
+            <button type="button" data-water-delta="250" class="pill" style="padding:8px 4px;font-size:11px;font-weight:800;color:#fde68a;">+250</button>
+            <button type="button" data-water-delta="500" class="pill" style="padding:8px 4px;font-size:11px;font-weight:800;color:#fde68a;">+500</button>
+            <button id="waterUndoBtn" type="button" class="pill" style="padding:8px 4px;font-size:11px;font-weight:700;">Undo</button>
+          </div>
+        </div>
+
+        <!-- Protein-Tracker -->
+        <div class="glass-card accent-card" style="padding:16px;display:flex;flex-direction:column;gap:10px;">
+          <div class="between">
+            <h2 style="margin:0;font-size:14px;font-weight:900;color:#fde68a;">Eiweiß-Tracker</h2>
+            <div class="row" style="gap:5px;">
+              <button id="proteinEditToggle" type="button" class="pill" style="padding:4px 9px;font-size:10px;font-weight:700;">Bearbeiten</button>
+              <button id="proteinUndoBtn" type="button" class="pill" style="padding:4px 8px;font-size:10px;font-weight:700;">Undo</button>
+            </div>
+          </div>
+          <div class="between">
+            <span id="proteinTotal" class="tabular" style="font-size:24px;font-weight:900;">0 g</span>
+            <span id="proteinGoalLabel" class="tabular" style="font-size:12px;font-weight:700;color:var(--text-muted);">Ziel 150 g</span>
+          </div>
+          <div class="progress-track"><div id="proteinBar" class="progress-fill" style="width:0%;background:linear-gradient(90deg,#f59e0b,#ea580c);"></div></div>
+          <div id="proteinPresets" class="row" style="gap:6px;"></div>
+          <div class="row" style="gap:6px;">
+            <input id="proteinCustomInput" type="number" min="1" max="300" placeholder="+ g manuell" class="input-field tabular" style="flex:1;min-width:0;" />
+            <button id="proteinCustomAddBtn" type="button" class="copper-btn" style="padding:8px 13px;font-size:12px;">+</button>
+          </div>
+          <div id="proteinEditor" class="hidden" style="border-top:1px solid var(--border-subtle);padding-top:9px;display:flex;flex-direction:column;gap:7px;">
+            <div class="between">
+              <label class="row" style="gap:6px;font-size:11px;color:var(--text-muted);">
+                Ziel (g)
+                <input id="proteinGoalInput" type="number" min="50" max="400" class="input-field tabular" style="width:76px;padding:4px 8px;" />
+              </label>
+              <button id="proteinResetPresetsBtn" type="button" class="pill" style="padding:4px 8px;font-size:10px;font-weight:700;">Standard</button>
+            </div>
+            <div class="row" style="gap:6px;">
+              <input id="newPresetName" type="text" placeholder="Preset" class="input-field" style="flex:1;min-width:0;padding:6px 8px;" />
+              <input id="newPresetGrams" type="number" min="1" max="200" placeholder="g" class="input-field tabular" style="width:62px;padding:6px 8px;" />
+              <button id="addPresetBtn" type="button" class="copper-btn" style="padding:6px 11px;font-size:12px;">+</button>
+            </div>
+            <div id="proteinPresetList" style="display:flex;flex-direction:column;gap:5px;"></div>
+          </div>
+          <div id="proteinLog" style="font-size:11px;color:var(--text-muted);max-height:110px;overflow-y:auto;display:flex;flex-direction:column;gap:3px;"></div>
+        </div>
+
+        <!-- Supplements -->
+        <div class="glass-card accent-card" style="padding:16px;display:flex;flex-direction:column;gap:10px;">
+          <div class="between">
+            <h2 style="margin:0;font-size:14px;font-weight:900;color:#a7f3d0;">Supplements</h2>
+            <div class="row" style="gap:5px;">
+              <button id="suppEditToggle" type="button" class="pill" style="padding:4px 9px;font-size:10px;font-weight:700;">Bearbeiten</button>
+              <button id="suppUndoBtn" type="button" class="pill" style="padding:4px 8px;font-size:10px;font-weight:700;">Undo</button>
+              <button id="suppResetBtn" type="button" class="pill" style="padding:4px 8px;font-size:10px;font-weight:700;">Reset</button>
+            </div>
+          </div>
+          <div class="between tabular" style="font-size:12px;color:var(--text-muted);">
+            <span id="suppProgressLabel">0 / 0 erledigt</span>
+            <span id="suppPct" style="font-weight:800;color:#34d399;">0%</span>
+          </div>
+          <div class="progress-track"><div id="suppBar" class="progress-fill" style="width:0%;background:#34d399;"></div></div>
+          <div id="suppList" style="display:flex;flex-direction:column;gap:6px;"></div>
+          <div id="suppEditor" class="hidden" style="border-top:1px solid var(--border-subtle);padding-top:9px;display:flex;flex-direction:column;gap:7px;">
+            <div class="between">
+              <span style="font-size:10px;color:var(--text-muted);text-transform:uppercase;">Liste anpassen</span>
+              <button id="suppResetListBtn" type="button" class="pill" style="padding:4px 8px;font-size:10px;font-weight:700;">Standard</button>
+            </div>
+            <div class="row" style="gap:6px;">
+              <input id="newSuppName" type="text" placeholder="Supplement" class="input-field" style="flex:1;min-width:0;padding:6px 8px;" />
+              <input id="newSuppDose" type="text" placeholder="Dosis" class="input-field" style="width:76px;padding:6px 8px;" />
+              <button id="addSuppBtn" type="button" class="copper-btn" style="padding:6px 11px;font-size:12px;">+</button>
+            </div>
+            <div id="suppEditorList" style="display:flex;flex-direction:column;gap:5px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Weekly Goal Ring + Deload Ampel -->
+      <div class="grid-2">
+        <div class="glass-card accent-card row" style="padding:16px;gap:14px;">
+          <svg viewBox="0 0 84 84" style="width:76px;height:76px;flex-shrink:0;transform:rotate(-90deg);">
+            <circle cx="42" cy="42" r="34" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="8" />
+            <circle id="weekRingCircle" cx="42" cy="42" r="34" fill="none" stroke="#f59e0b" stroke-width="8" stroke-linecap="round" stroke-dasharray="213.6" stroke-dashoffset="213.6" />
+          </svg>
+          <div style="min-width:0;">
+            <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);font-weight:800;">Wochen-Ziel (7 Tage)</div>
+            <div id="weekRingTitle" class="tabular" style="font-size:18px;font-weight:900;margin-top:2px;">0 / 4 aktive Tage</div>
+            <div id="weekRingSub" class="tabular" style="font-size:12px;color:var(--text-muted);margin-top:2px;">0 min Gesamtvolumen</div>
+          </div>
+        </div>
+        <div class="glass-card accent-card" style="padding:16px;display:flex;flex-direction:column;justify-content:center;gap:6px;">
+          <div class="between">
+            <span style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);font-weight:800;">Erholungs-Ampel</span>
+            <span id="deloadBadge" class="chip" style="background:rgba(52,211,153,0.16);color:#6ee7b7;">Bereit</span>
+          </div>
+          <p id="deloadText" style="margin:0;font-size:12px;color:#d4d4d8;line-height:1.45;">Noch keine Sessions im 7-Tage-Fenster.</p>
+        </div>
+      </div>
+
+      <!-- Schlafqualität Card -->
+      <div class="glass-card accent-card" style="padding:16px;display:flex;flex-direction:column;gap:12px;">
+        <div class="between">
+          <h2 style="margin:0;font-size:14px;font-weight:900;color:#ddd6fe;">Schlafqualität</h2>
+          <span id="sleepSaveStatus" class="tabular" style="font-size:11px;font-weight:800;color:#a78bfa;"></span>
+        </div>
+        <div class="row" style="gap:6px;">
+          <button type="button" data-sleep-status="Durchgeschlafen" class="pill sleep-status-btn" style="padding:6px 11px;font-size:11px;font-weight:700;">Durchgeschlafen</button>
+          <button type="button" data-sleep-status="1× wach" class="pill sleep-status-btn" style="padding:6px 11px;font-size:11px;font-weight:700;">1× wach</button>
+          <button type="button" data-sleep-status="Mehrfach wach" class="pill sleep-status-btn" style="padding:6px 11px;font-size:11px;font-weight:700;">Mehrfach wach</button>
+          <button type="button" data-sleep-status="Schlecht / unruhig" class="pill sleep-status-btn" style="padding:6px 11px;font-size:11px;font-weight:700;">Schlecht / unruhig</button>
+        </div>
+        <div class="grid-3">
+          <div>
+            <label for="sleepHoursInput" class="field-label">Dauer (Std., optional)</label>
+            <input id="sleepHoursInput" type="number" min="0" max="24" step="0.5" placeholder="z. B. 7.5" class="input-field tabular" />
+          </div>
+          <div>
+            <span class="field-label">Qualität (1–5 ★)</span>
+            <div class="row" style="gap:5px;">
+              <button type="button" data-sleep-rating="1" class="pill sleep-rating-btn" style="width:30px;height:30px;font-size:12px;font-weight:700;">1</button>
+              <button type="button" data-sleep-rating="2" class="pill sleep-rating-btn" style="width:30px;height:30px;font-size:12px;font-weight:700;">2</button>
+              <button type="button" data-sleep-rating="3" class="pill sleep-rating-btn" style="width:30px;height:30px;font-size:12px;font-weight:700;">3</button>
+              <button type="button" data-sleep-rating="4" class="pill sleep-rating-btn active-pill" style="width:30px;height:30px;font-size:12px;">4</button>
+              <button type="button" data-sleep-rating="5" class="pill sleep-rating-btn" style="width:30px;height:30px;font-size:12px;font-weight:700;">5</button>
+            </div>
+          </div>
+          <div>
+            <label for="sleepNoteInput" class="field-label">Notiz (optional)</label>
+            <input id="sleepNoteInput" type="text" placeholder="z. B. spät gegessen, erholt..." class="input-field" />
+          </div>
+        </div>
+        <div class="between">
+          <span id="sleepTodaySummary" class="tabular" style="font-size:11px;color:var(--text-muted);">Heute noch nicht gespeichert.</span>
+          <button id="saveSleepBtn" type="button" class="copper-btn" style="padding:8px 16px;font-size:12px;">Speichern</button>
+        </div>
+      </div>
+
+      <!-- Verlaufstabelle: Hydration, Eiweiß & Schlaf -->
+      <div class="glass-card accent-card" style="padding:16px;display:flex;flex-direction:column;gap:12px;">
+        <div class="between" style="align-items:flex-start;">
+          <div>
+            <h2 style="margin:0;font-size:14px;font-weight:900;color:#fde68a;">Verlauf: Hydration, Eiweiß &amp; Schlaf</h2>
+            <p style="margin:2px 0 0;font-size:11px;color:var(--text-muted);">Regelmäßigkeit deiner Tagesziele &amp; Schlafqualität</p>
+          </div>
+          <div id="dailyHistoryRangeChips" class="row" style="gap:5px;">
+            <button type="button" data-history-range="7d" class="pill active-pill" style="padding:4px 10px;font-size:11px;font-weight:800;">7 Tage</button>
+            <button type="button" data-history-range="14d" class="pill" style="padding:4px 10px;font-size:11px;font-weight:800;">14 Tage</button>
+            <button type="button" data-history-range="30d" class="pill" style="padding:4px 10px;font-size:11px;font-weight:800;">30 Tage</button>
+            <button type="button" data-history-range="all" class="pill" style="padding:4px 10px;font-size:11px;font-weight:800;">Gesamt</button>
+          </div>
+        </div>
+        <div class="row tabular" style="gap:8px;">
+          <span id="historyHydrationKpi" class="chip" style="background:rgba(56,189,248,0.16);border-color:rgba(56,189,248,0.35);color:#bae6fd;">Hydration-Ziel erreicht: 0 / 0 Tage (0%)</span>
+          <span id="historyProteinKpi" class="chip" style="background:rgba(245,158,11,0.16);border-color:rgba(251,191,36,0.35);color:#fde68a;">Eiweiß-Ziel erreicht: 0 / 0 Tage (0%)</span>
+        </div>
+        <div class="sub-box table-wrap" style="padding:0;">
+          <table class="sport-table">
+            <thead>
+              <tr>
+                <th>Datum</th>
+                <th>Hydration</th>
+                <th>Eiweiß</th>
+                <th>Schlaf</th>
+                <th style="text-align:right;">Aktion</th>
+              </tr>
+            </thead>
+            <tbody id="dailyHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SPORT -->
+    <section id="tab-sport" class="tab-panel hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="glass-card accent-card" style="padding:18px;display:flex;flex-direction:column;gap:14px;">
+        <div class="between" style="align-items:flex-start;">
+          <div>
+            <h2 style="margin:0;font-size:16px;font-weight:900;color:#bae6fd;">Sport-Übersicht &amp; Analytics</h2>
+            <p id="sportRangeSubtitle" style="margin:2px 0 0;font-size:12px;color:var(--text-muted);">Training, Kite &amp; Padel kombiniert · Letzte 7 Tage</p>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
+            <div id="sportRangeChips" class="row" style="gap:5px;">
+              <button type="button" data-sport-range="7d" class="pill active-pill" style="padding:5px 10px;font-size:11px;font-weight:800;">7 Tage</button>
+              <button type="button" data-sport-range="30d" class="pill" style="padding:5px 10px;font-size:11px;font-weight:800;">30 Tage</button>
+              <button type="button" data-sport-range="90d" class="pill" style="padding:5px 10px;font-size:11px;font-weight:800;">90 Tage</button>
+              <button type="button" data-sport-range="all" class="pill" style="padding:5px 10px;font-size:11px;font-weight:800;">Gesamt</button>
+            </div>
+            <div class="row" style="gap:6px;">
+              <div id="sportDisciplineChips" class="row" style="gap:5px;">
+                <button type="button" data-sport-discipline="all" class="pill active-pill" style="padding:5px 10px;font-size:11px;font-weight:800;">Alle</button>
+                <button type="button" data-sport-discipline="training" class="pill" style="padding:5px 10px;font-size:11px;font-weight:800;">Training</button>
+                <button type="button" data-sport-discipline="kite" class="pill" style="padding:5px 10px;font-size:11px;font-weight:800;">Kite</button>
+                <button type="button" data-sport-discipline="padel" class="pill" style="padding:5px 10px;font-size:11px;font-weight:800;">Padel</button>
+              </div>
+              <div id="sportSummaryChips" class="row tabular"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="sportKpiGrid" class="grid-4 tabular" style="grid-template-columns:repeat(auto-fit,minmax(145px,1fr));">
+          <div class="sub-box"><div class="field-label" style="margin:0;">Gesamtzeit</div><div id="sportKpiTime" style="font-size:18px;font-weight:900;color:#bae6fd;margin-top:3px;">0h 0m</div></div>
+          <div class="sub-box"><div class="field-label" style="margin:0;">Sessions / Ø Dauer</div><div id="sportKpiSessions" style="font-size:18px;font-weight:900;margin-top:3px;">0 · 0m</div></div>
+          <div class="sub-box"><div class="field-label" style="margin:0;">Ø Int. / Rating</div><div id="sportKpiIntensity" style="font-size:18px;font-weight:900;color:#fde68a;margin-top:3px;">–</div></div>
+          <div class="sub-box"><div class="field-label" style="margin:0;">Aktive Tage</div><div id="sportKpiActiveDays" style="font-size:18px;font-weight:900;color:#6ee7b7;margin-top:3px;">0</div></div>
+          <div class="sub-box"><div class="field-label" style="margin:0;">Max. Gewicht (PR)</div><div id="sportKpiPrWeight" style="font-size:18px;font-weight:900;color:#fed7aa;margin-top:3px;">–</div></div>
+          <div class="sub-box"><div class="field-label" style="margin:0;">Last / kcal (ca.)</div><div id="sportKpiLoadKcal" style="font-size:16px;font-weight:900;color:#ddd6fe;margin-top:4px;">0 · ~0</div></div>
+        </div>
+
+        <div class="sub-box" style="display:flex;flex-direction:column;gap:8px;">
+          <div class="between">
+            <span style="font-size:11px;font-weight:800;color:#bae6fd;">Gestapeltes Volumen (Training / Kite / Padel)</span>
+            <div id="sportVolumeTooltip" class="chart-tooltip">Hovere oder tippe auf einen Balken für Details.</div>
+          </div>
+          <svg id="sportOverviewSvg" viewBox="0 0 640 205" style="width:100%;height:auto;display:block;"></svg>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <div class="between" style="font-size:11px;color:var(--text-muted);">
+            <span>Balance-Balken (Minuten im Zeitraum)</span>
+            <span id="sportBalanceLabel" class="tabular">0m / 0m / 0m</span>
+          </div>
+          <div id="sportBalanceBar" style="display:flex;height:12px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,0.08);"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="glass-card accent-card" style="padding:18px;display:flex;flex-direction:column;gap:10px;">
+          <div class="between">
+            <h3 style="margin:0;font-size:14px;font-weight:900;color:#fde68a;">Intensitäts- &amp; Rating-Verlauf</h3>
+            <span id="sportTrendTooltip" class="tabular" style="font-size:11px;color:var(--text-muted);">–</span>
+          </div>
+          <div class="sub-box"><svg id="sportIntensitySvg" viewBox="0 0 640 175" style="width:100%;height:auto;display:block;"></svg></div>
+        </div>
+        <div class="glass-card accent-card" style="padding:18px;display:flex;flex-direction:column;gap:10px;">
+          <div class="between">
+            <h3 style="margin:0;font-size:14px;font-weight:900;color:#a7f3d0;">Wochentags-Heatmap (Mo–So)</h3>
+            <span id="sportHeatmapPeak" class="tabular" style="font-size:11px;color:var(--text-muted);">Peak: –</span>
+          </div>
+          <div id="sportWeekdayHeatmap" class="heatmap-grid"></div>
+        </div>
+      </div>
+
+      <div class="glass-card accent-card" style="padding:18px;display:flex;flex-direction:column;gap:10px;">
+        <div class="between">
+          <h3 style="margin:0;font-size:14px;font-weight:900;">Disziplin-Vergleich (inkl. Trend zum Vorzeitraum)</h3>
+          <span id="sportComparisonDelta" class="tabular" style="font-size:11px;color:var(--text-muted);">–</span>
+        </div>
+        <div class="sub-box table-wrap" style="padding:0;">
+          <table class="sport-table">
+            <thead><tr><th>Disziplin</th><th>Sessions</th><th>Minuten</th><th>Anteil</th><th>Ø Dauer</th><th>Ø Int./★</th><th>Trend</th></tr></thead>
+            <tbody id="sportComparisonBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="glass-card accent-card" style="padding:18px;display:flex;flex-direction:column;gap:12px;">
+          <div class="between">
+            <h3 style="margin:0;font-size:14px;font-weight:900;color:#fed7aa;">Kraft- &amp; Trainings-Report</h3>
+            <span id="sportTrainingSubcatCount" class="tabular" style="font-size:11px;color:var(--text-muted);">0 Kategorien</span>
+          </div>
+          <div id="sportTrainingSubcats" style="display:flex;flex-direction:column;gap:6px;"></div>
+          <div class="sub-box" style="display:flex;flex-direction:column;gap:6px;">
+            <div class="between"><span style="font-size:11px;font-weight:800;color:#fed7aa;">Kraft-PR-Verlauf (kg)</span><span id="sportPrLatest" class="tabular" style="font-size:11px;color:var(--text-muted);">–</span></div>
+            <svg id="sportPrSvg" viewBox="0 0 600 130" style="width:100%;height:auto;display:block;"></svg>
+          </div>
+        </div>
+        <div class="glass-card accent-card" style="padding:18px;display:flex;flex-direction:column;gap:12px;">
+          <div class="between">
+            <h3 style="margin:0;font-size:14px;font-weight:900;color:#99f6e4;">Kite- &amp; Padel-Report</h3>
+            <span style="font-size:11px;color:var(--text-muted);">Spots · Wind · Gear · Courts</span>
+          </div>
+          <div class="grid-2" style="gap:8px;">
+            <div class="sub-box"><div class="field-label" style="margin:0 0 4px;">Top Kite-Spots</div><div id="sportKiteSpots" style="font-size:12px;color:#e4e4e7;display:flex;flex-direction:column;gap:3px;"></div></div>
+            <div class="sub-box"><div class="field-label" style="margin:0 0 4px;">Wind-Verteilung</div><div id="sportKiteWinds" style="font-size:12px;color:#e4e4e7;display:flex;flex-direction:column;gap:3px;"></div></div>
+            <div class="sub-box"><div class="field-label" style="margin:0 0 4px;">Gear-Laufzeit-Ranking</div><div id="sportKiteGear" style="font-size:12px;color:#99f6e4;display:flex;flex-direction:column;gap:3px;"></div></div>
+            <div class="sub-box"><div class="field-label" style="margin:0 0 4px;">Padel Court-Verteilung</div><div id="sportPadelCourts" style="font-size:12px;color:#a7f3d0;display:flex;flex-direction:column;gap:3px;"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card accent-card" style="padding:18px;display:flex;flex-direction:column;gap:10px;">
+        <div class="between">
+          <h3 style="margin:0;font-size:14px;font-weight:900;color:#bae6fd;">Kompakter Sport-Bericht &amp; Insights</h3>
+          <div class="row" style="gap:6px;">
+            <button id="copySportReportBtn" type="button" class="pill" style="padding:6px 12px;font-size:11px;font-weight:800;color:#fde68a;">Kompakter Bericht kopieren</button>
+            <button id="exportSportCsvBtn" type="button" class="pill" style="padding:6px 12px;font-size:11px;font-weight:800;color:#bae6fd;">CSV Export</button>
+            <button id="exportSportTxtBtn" type="button" class="copper-btn" style="padding:6px 12px;font-size:11px;">TXT Export</button>
+          </div>
+        </div>
+        <pre id="sportReportText" class="sub-box tabular" style="margin:0;white-space:pre-wrap;font-family:Inter,system-ui,sans-serif;font-size:12px;line-height:1.5;color:#e4e4e7;"></pre>
+      </div>
+
+      <div class="glass-card accent-card" style="padding:18px;display:flex;flex-direction:column;gap:10px;">
+        <div class="between">
+          <h3 style="margin:0;font-size:14px;font-weight:900;">Letzte Sessions</h3>
+          <span id="sportRecentCount" class="tabular" style="font-size:11px;color:var(--text-muted);">0 Einträge</span>
+        </div>
+        <div id="sportRecentList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: TRAINING (trimmed KPI: only Sessions gesamt) -->
+    <section id="tab-training" class="tab-panel hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="glass-card accent-card tabular" style="padding:14px 16px;">
+        <div class="field-label" style="margin:0;">Sessions gesamt</div>
+        <div id="workoutPrCount" style="font-size:18px;font-weight:900;color:#f97316;margin-top:3px;">0</div>
+      </div>
+
+      <form id="workoutForm" class="glass-card accent-card" style="padding:18px;display:flex;flex-direction:column;gap:12px;">
+        <div class="between">
+          <h2 style="margin:0;font-size:16px;font-weight:900;color:#fed7aa;">Training loggen</h2>
+          <div class="row" style="gap:6px;">
+            <button type="button" data-wtype="Kraft" class="pill wtype-btn active-pill" style="padding:6px 12px;font-size:12px;">Kraft</button>
+            <button type="button" data-wtype="Cardio" class="pill wtype-btn" style="padding:6px 12px;font-size:12px;">Cardio</button>
+            <button type="button" data-wtype="Stretch" class="pill wtype-btn" style="padding:6px 12px;font-size:12px;">Stretch</button>
+          </div>
+        </div>
+        <div class="sub-box" style="display:flex;flex-direction:column;gap:8px;">
+          <div class="between">
+            <span id="workoutSubcatTitle" style="font-size:11px;font-weight:800;color:#fb923c;">Kraft-Unterkategorien</span>
+            <button id="workoutSubcatEditToggle" type="button" class="pill" style="padding:4px 9px;font-size:10px;font-weight:700;">Kategorien bearbeiten</button>
+          </div>
+          <div id="workoutSubcatButtons" class="row" style="gap:6px;"></div>
+          <div id="workoutSubcatEditorPanel" class="hidden" style="border-top:1px solid var(--border-subtle);padding-top:8px;display:flex;flex-direction:column;gap:7px;">
+            <div class="between">
+              <span style="font-size:10px;color:var(--text-muted);text-transform:uppercase;">Hinzufügen, umbenennen, sortieren, löschen</span>
+              <button id="workoutSubcatResetBtn" type="button" class="pill" style="padding:3px 8px;font-size:10px;font-weight:700;">Standard</button>
+            </div>
+            <div class="row" style="gap:6px;">
+              <input id="newWorkoutSubcatInput" type="text" placeholder="Neue Unterkategorie..." class="input-field" style="flex:1;min-width:0;" />
+              <button id="addWorkoutSubcatBtn" type="button" class="copper-btn" style="padding:7px 12px;font-size:12px;">+</button>
+            </div>
+            <div id="workoutSubcatEditorList" style="display:flex;flex-direction:column;gap:5px;"></div>
+          </div>
+        </div>
+        <div class="grid-3">
+          <div><label for="workoutDateInput" class="field-label">Datum</label><input id="workoutDateInput" type="date" class="input-field" /></div>
+          <div><label for="workoutDurationInput" class="field-label">Dauer (min)</label><input id="workoutDurationInput" type="number" min="5" max="480" value="45" class="input-field tabular" /></div>
+          <div><label for="workoutLoadInput" class="field-label">Gewicht (kg)</label><input id="workoutLoadInput" type="text" placeholder="z. B. 80 oder 6,5" class="input-field tabular" /></div>
+        </div>
+        <div class="between">
+          <div class="row" style="gap:5px;">
+            <span style="font-size:11px;color:var(--text-muted);">Intensität:</span>
+            <button type="button" data-wint="1" class="pill wint-btn" style="width:28px;height:28px;font-size:12px;font-weight:700;">1</button>
+            <button type="button" data-wint="2" class="pill wint-btn" style="width:28px;height:28px;font-size:12px;font-weight:700;">2</button>
+            <button type="button" data-wint="3" class="pill wint-btn active-pill" style="width:28px;height:28px;font-size:12px;">3</button>
+            <button type="button" data-wint="4" class="pill wint-btn" style="width:28px;height:28px;font-size:12px;font-weight:700;">4</button>
+            <button type="button" data-wint="5" class="pill wint-btn" style="width:28px;height:28px;font-size:12px;font-weight:700;">5</button>
+          </div>
+          <span style="font-size:11px;color:var(--text-muted);">Gewicht in Klammern als kg, z. B. (80 kg)</span>
+        </div>
+        <div class="row">
+          <button type="submit" class="copper-btn" style="padding:10px 16px;font-size:12px;">Training speichern</button>
+          <button id="saveWorkoutPlanBtn" type="button" class="pill" style="padding:10px 15px;font-size:12px;font-weight:800;color:#fde68a;">Als Trainingsplan speichern</button>
+        </div>
+      </form>
+
+      <div class="glass-card accent-card" style="padding:18px;display:flex;flex-direction:column;gap:10px;">
+        <div class="between"><h3 style="margin:0;font-size:14px;font-weight:900;">Gespeicherte Trainingspläne</h3><span id="workoutPlanCount" class="tabular" style="font-size:11px;color:var(--text-muted);">0 Pläne</span></div>
+        <div id="workoutPlanList" class="grid-2"></div>
+      </div>
+
+      <div class="between" style="padding:0 4px;">
+        <h3 style="margin:0;font-size:14px;font-weight:900;">Trainings-Verlauf</h3>
+        <div id="workoutFilterChips" class="row" style="gap:5px;">
+          <button type="button" data-filter-workout="all" class="pill active-pill" style="padding:4px 10px;font-size:11px;">Alle</button>
+          <button type="button" data-filter-workout="week" class="pill" style="padding:4px 10px;font-size:11px;">Diese Woche</button>
+          <button type="button" data-filter-workout="load" class="pill" style="padding:4px 10px;font-size:11px;">Mit Gewicht</button>
+        </div>
+      </div>
+      <div id="workoutList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </section>
+
+    <!-- TAB 4: KITE (trimmed KPI: only Top-Gear Laufzeit) -->
+    <section id="tab-kite" class="tab-panel hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="glass-card accent-card tabular" style="padding:14px 16px;">
+        <div class="field-label" style="margin:0;">Top-Gear (Laufzeit)</div>
+        <div id="kiteTopGear" style="font-size:16px;font-weight:900;color:#99f6e4;margin-top:4px;">–</div>
+      </div>
+
+      <form id="kiteForm" class="glass-card accent-card" style="padding:18px;display:flex;flex-direction:column;gap:12px;">
+        <div class="between">
+          <h2 style="margin:0;font-size:16px;font-weight:900;color:#99f6e4;">Kite-Session loggen</h2>
+          <span id="kiteSaveStatus" style="font-size:12px;font-weight:800;color:#2dd4bf;"></span>
+        </div>
+
+        <div class="sub-box" style="display:flex;flex-direction:column;gap:8px;">
+          <div class="between"><span style="font-size:11px;font-weight:800;color:#6ee7b7;">Spot-Tags</span><button id="kiteSpotManageToggleBtn" type="button" class="pill" style="padding:4px 9px;font-size:10px;font-weight:700;">Spots bearbeiten</button></div>
+          <div id="kiteSpotButtons" class="row" style="gap:6px;"></div>
+          <div id="kiteSpotEditorPanel" class="hidden" style="border-top:1px solid var(--border-subtle);padding-top:8px;display:flex;flex-direction:column;gap:6px;">
+            <div class="between"><span style="font-size:10px;color:var(--text-muted);">Bearbeiten / Sortieren / Löschen</span><button id="kiteSpotRestoreDefaultsBtn" type="button" class="pill" style="padding:3px 8px;font-size:10px;font-weight:700;">Standard</button></div>
+            <div class="row" style="gap:6px;"><input id="newKiteSpotInput" type="text" placeholder="Neuer Spot" class="input-field" style="flex:1;min-width:0;" /><button id="kiteSpotAddBtn" type="button" class="copper-btn" style="padding:7px 12px;font-size:12px;">+</button></div>
+            <div id="kiteSpotEditorList" style="display:flex;flex-direction:column;gap:5px;"></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div><label for="kiteDateInput" class="field-label">Datum</label><input id="kiteDateInput" type="date" class="input-field" /></div>
+          <div>
+            <label for="kiteDurationInput" class="field-label">Dauer (min)</label>
+            <div id="kiteDurationChips" class="row" style="gap:5px;margin-bottom:6px;">
+              <button type="button" data-kite-dur="30" class="pill kite-dur-btn" style="padding:4px 9px;font-size:11px;font-weight:700;">30m</button>
+              <button type="button" data-kite-dur="45" class="pill kite-dur-btn" style="padding:4px 9px;font-size:11px;font-weight:700;">45m</button>
+              <button type="button" data-kite-dur="60" class="pill kite-dur-btn" style="padding:4px 9px;font-size:11px;font-weight:700;">60m</button>
+              <button type="button" data-kite-dur="90" class="pill kite-dur-btn active-pill" style="padding:4px 9px;font-size:11px;">90m</button>
+              <button type="button" data-kite-dur="120" class="pill kite-dur-btn" style="padding:4px 9px;font-size:11px;font-weight:700;">120m</button>
+              <button type="button" data-kite-dur="150" class="pill kite-dur-btn" style="padding:4px 9px;font-size:11px;font-weight:700;">150m</button>
+            </div>
+            <input id="kiteDurationInput" type="number" min="5" max="720" value="90" class="input-field tabular" />
+          </div>
+        </div>
+
+        <div class="sub-box" style="display:flex;flex-direction:column;gap:8px;">
+          <div class="between"><span style="font-size:11px;font-weight:800;color:#fbbf24;">Windstärke-Tags</span><button id="kiteWindManageToggleBtn" type="button" class="pill" style="padding:4px 9px;font-size:10px;font-weight:700;">Wind bearbeiten</button></div>
+          <div id="kiteWindButtons" class="row" style="gap:6px;"></div>
+          <div id="kiteWindEditorPanel" class="hidden" style="border-top:1px solid var(--border-subtle);padding-top:8px;display:flex;flex-direction:column;gap:6px;">
+            <div class="between"><span style="font-size:10px;color:var(--text-muted);">Bearbeiten / Sortieren / Löschen</span><button id="kiteWindRestoreDefaultsBtn" type="button" class="pill" style="padding:3px 8px;font-size:10px;font-weight:700;">Standard</button></div>
+            <div class="row" style="gap:6px;"><input id="newKiteWindInput" type="text" placeholder="Neue Windstärke" class="input-field" style="flex:1;min-width:0;" /><button id="kiteWindAddBtn" type="button" class="copper-btn" style="padding:7px 12px;font-size:12px;">+</button></div>
+            <div id="kiteWindEditorList" style="display:flex;flex-direction:column;gap:5px;"></div>
+          </div>
+        </div>
+
+        <div class="sub-box" style="display:flex;flex-direction:column;gap:8px;">
+          <div class="between"><span style="font-size:11px;font-weight:800;color:#7dd3fc;">Bedingungs-Tags</span><button id="kiteTagsManageToggleBtn" type="button" class="pill" style="padding:4px 9px;font-size:10px;font-weight:700;">Tags bearbeiten</button></div>
+          <div id="kiteTagButtons" class="row" style="gap:6px;"></div>
+          <div id="kiteTagsEditorPanel" class="hidden" style="border-top:1px solid var(--border-subtle);padding-top:8px;display:flex;flex-direction:column;gap:6px;">
+            <div class="between"><span style="font-size:10px;color:var(--text-muted);">Bearbeiten / Sortieren / Löschen</span><button id="kiteTagsRestoreDefaultsBtn" type="button" class="pill" style="padding:3px 8px;font-size:10px;font-weight:700;">Standard</button></div>
+            <div class="row" style="gap:6px;"><input id="newKiteTagInput" type="text" placeholder="Neuer Tag" class="input-field" style="flex:1;min-width:0;" /><button id="kiteTagAddBtn" type="button" class="copper-btn" style="padding:7px 12px;font-size:12px;">+</button></div>
+            <div id="kiteTagsEditorList" style="display:flex;flex-direction:column;gap:5px;"></div>
+          </div>
+        </div>
+
+        <div class="sub-box" style="display:flex;flex-direction:column;gap:8px;">
+          <div class="between"><span style="font-size:11px;font-weight:800;color:#fde68a;">Wetter-Tags</span><button id="kiteWeatherManageToggleBtn" type="button" class="pill" style="padding:4px 9px;font-size:10px;font-weight:700;">Wetter bearbeiten</button></div>
+          <div id="kiteWeatherButtons" class="row" style="gap:6px;"></div>
+          <div id="kiteWeatherEditorPanel" class="hidden" style="border-top:1px solid var(--border-subtle);padding-top:8px;display:flex;flex-direction:column;gap:6px;">
+            <div class="between"><span style="font-size:10px;color:var(--text-muted);">Bearbeiten / Sortieren / Löschen</span><button id="kiteWeatherRestoreDefaultsBtn" type="button" class="pill" style="padding:3px 8px;font-size:10px;font-weight:700;">Standard</button></div>
+            <div class="row" style="gap:6px;"><input id="newKiteWeatherInput" type="text" placeholder="Neues Wetter" class="input-field" style="flex:1;min-width:0;" /><button id="kiteWeatherAddBtn" type="button" class="copper-btn" style="padding:7px 12px;font-size:12px;">+</button></div>
+            <div id="kiteWeatherEditorList" style="display:flex;flex-direction:column;gap:5px;"></div>
+          </div>
+        </div>
+
+        <div class="sub-box" style="display:flex;flex-direction:column;gap:8px;">
+          <div class="between"><span style="font-size:11px;font-weight:800;color:#c4b5fd;">Gear-Tags</span><button id="kiteGearManageToggleBtn" type="button" class="pill" style="padding:4px 9px;font-size:10px;font-weight:700;">Gear bearbeiten</button></div>
+          <div id="kiteGearButtons" class="row" style="gap:6px;"></div>
+          <div id="kiteGearEditorPanel" class="hidden" style="border-top:1px solid var(--border-subtle);padding-top:8px;display:flex;flex-direction:column;gap:6px;">
+            <div class="between"><span style="font-size:10px;color:var(--text-muted);">Bearbeiten / Sortieren / Löschen</span><button id="kiteGearRestoreDefaultsBtn" type="button" class="pill" style="padding:3px 8px;font-size:10px;font-weight:700;">Standard</button></div>
+            <div class="row" style="gap:6px;"><input id="newKiteGearInput" type="text" placeholder="Neues Gear" class="input-field" style="flex:1;min-width:0;" /><button id="kiteGearAddBtn" type="button" class="copper-btn" style="padding:7px 12px;font-size:12px;">+</button></div>
+            <div id="kiteGearEditorList" style="display:flex;flex-direction:column;gap:5px;"></div>
+          </div>
+        </div>
+
+        <div class="between">
+          <div class="row" style="gap:5px;">
+            <span style="font-size:11px;color:var(--text-muted);">Intensität:</span>
+            <button type="button" data-kite-intensity="1" class="pill kite-int-btn" style="width:28px;height:28px;font-size:12px;font-weight:700;">1</button>
+            <button type="button" data-kite-intensity="2" class="pill kite-int-btn" style="width:28px;height:28px;font-size:12px;font-weight:700;">2</button>
+            <button type="button" data-kite-intensity="3" class="pill kite-int-btn active-pill" style="width:28px;height:28px;font-size:12px;">3</button>
+            <button type="button" data-kite-intensity="4" class="pill kite-int-btn" style="width:28px;height:28px;font-size:12px;font-weight:700;">4</button>
+            <button type="button" data-kite-intensity="5" class="pill kite-int-btn" style="width:28px;height:28px;font-size:12px;font-weight:700;">5</button>
+          </div>
+          <div class="row" style="gap:5px;">
+            <span style="font-size:11px;color:var(--text-muted);">Rating:</span>
+            <button type="button" data-kite-rating="1" class="pill kite-rating-btn" style="width:28px;height:28px;font-size:12px;font-weight:700;">1</button>
+            <button type="button" data-kite-rating="2" class="pill kite-rating-btn" style="width:28px;height:28px;font-size:12px;font-weight:700;">2</button>
+            <button type="button" data-kite-rating="3" class="pill kite-rating-btn" style="width:28px;height:28px;font-size:12px;font-weight:700;">3</button>
+            <button type="button" data-kite-rating="4" class="pill kite-rating-btn active-pill" style="width:28px;height:28px;font-size:12px;">4</button>
+            <button type="button" data-kite-rating="5" class="pill kite-rating-btn" style="width:28px;height:28px;font-size:12px;font-weight:700;">5</button>
+          </div>
+        </div>
+        <textarea id="kiteNotesInput" rows="2" placeholder="Notizen (Freitext)..." class="input-field" style="resize:vertical;"></textarea>
+        <button id="kiteSaveBtn" type="submit" class="copper-btn" style="padding:10px 16px;font-size:12px;align-self:flex-start;">Kite-Session speichern</button>
+      </form>
+
+      <div class="glass-card accent-card" style="padding:16px;display:flex;flex-direction:column;gap:10px;">
+        <div class="between"><h3 style="margin:0;font-size:14px;font-weight:900;">Gear-Laufzeit-Zähler</h3><span style="font-size:11px;color:var(--text-muted);">Minuten &amp; Sessions pro Gear-Tag</span></div>
+        <div id="gearRuntimeList" class="grid-2"></div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div class="between" style="padding:0 4px;">
+          <h3 style="margin:0;font-size:14px;font-weight:900;">Kite-Verlauf</h3>
+          <div id="kiteFilterChips" class="row" style="gap:5px;">
+            <button type="button" data-filter-kite="all" class="pill active-pill" style="padding:4px 10px;font-size:11px;">Alle</button>
+            <button type="button" data-filter-kite="week" class="pill" style="padding:4px 10px;font-size:11px;">Diese Woche</button>
+            <button type="button" data-filter-kite="notes" class="pill" style="padding:4px 10px;font-size:11px;">Mit Notiz</button>
+          </div>
+        </div>
+        <div id="kiteList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+
+      <div class="glass-card accent-card" style="padding:18px;display:flex;flex-direction:column;gap:12px;">
+        <div class="between">
+          <h3 style="margin:0;font-size:14px;font-weight:900;">Kite-Statistiken</h3>
+          <div id="kiteStatRangeChips" class="row" style="gap:5px;">
+            <button type="button" data-kite-range="7d" class="pill" style="padding:4px 9px;font-size:10px;font-weight:800;">7T</button>
+            <button type="button" data-kite-range="30d" class="pill" style="padding:4px 9px;font-size:10px;font-weight:800;">30T</button>
+            <button type="button" data-kite-range="90d" class="pill" style="padding:4px 9px;font-size:10px;font-weight:800;">90T</button>
+            <button type="button" data-kite-range="all" class="pill active-pill" style="padding:4px 9px;font-size:10px;font-weight:800;">Gesamt</button>
+          </div>
+        </div>
+        <div class="grid-4 tabular">
+          <div class="sub-box"><div style="font-size:10px;color:var(--text-muted);">Gesamtzeit</div><div id="kiteStatTotalTime" style="font-size:16px;font-weight:900;margin-top:2px;">0h 0m</div></div>
+          <div class="sub-box"><div style="font-size:10px;color:var(--text-muted);">Sessions / Ø</div><div id="kiteStatAvgDur" style="font-size:16px;font-weight:900;margin-top:2px;">0 · 0m</div></div>
+          <div class="sub-box"><div style="font-size:10px;color:var(--text-muted);">Ø Rating / Int.</div><div id="kiteStatAvgRating" style="font-size:16px;font-weight:900;color:#2dd4bf;margin-top:2px;">–</div></div>
+          <div class="sub-box"><div style="font-size:10px;color:var(--text-muted);">Top Spot / Wind</div><div id="kiteStatTopCombo" style="font-size:12px;font-weight:800;color:#e4e4e7;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">–</div></div>
+        </div>
+        <div class="sub-box" style="display:flex;flex-direction:column;gap:6px;">
+          <div class="between"><span style="font-size:11px;font-weight:800;color:#99f6e4;">Dauer (Balken) &amp; Rating (Linie)</span><span id="kiteChartTooltip" class="chart-tooltip">Hovere oder tippe auf eine Session.</span></div>
+          <svg id="kiteStatsSvg" viewBox="0 0 640 176" style="width:100%;height:auto;display:block;"></svg>
+        </div>
+        <div class="grid-3">
+          <div class="sub-box"><div class="field-label" style="margin:0 0 6px;">Windstärke-Verteilung</div><div id="kiteWindDist" style="display:flex;flex-direction:column;gap:6px;font-size:11px;"></div></div>
+          <div class="sub-box"><div class="field-label" style="margin:0 0 6px;">Spot-Verteilung</div><div id="kiteSpotDist" style="display:flex;flex-direction:column;gap:6px;font-size:11px;"></div></div>
+          <div class="sub-box"><div class="field-label" style="margin:0 0 6px;">Gear-Nutzung</div><div id="kiteGearDist" style="display:flex;flex-direction:column;gap:6px;font-size:11px;"></div></div>
+        </div>
+        <p id="kiteStatBreakdown" style="margin:0;font-size:12px;color:var(--text-muted);"></p>
+      const HERO_SCENES = ['aura', 'pulse', 'overdrive'];
+      const HERO_SCENE_LABELS = { aura: 'Aura', pulse: 'Pulse', overdrive: 'Overdrive' };
+      let heroSceneIndex = 0;
+
+      const HERO_META = {
+        heute: {
+          label: 'Heute-Modus',
+          svg: `<svg viewBox="0 0 96 64" style="width:100%;height:100%;overflow:visible;">
+            <defs>
+              <radialGradient id="hSunGrad" cx="38%" cy="32%" r="65%">
+                <stop offset="0%" stop-color="#fef9c3"/><stop offset="48%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#b45309"/>
+              </radialGradient>
+            </defs>
+            <g class="hero-orbit">
+              <circle cx="48" cy="32" r="22" fill="none" stroke="#fde68a" stroke-width="1.2" stroke-dasharray="3 5" opacity="0.65"/>
+              <circle cx="70" cy="32" r="2.2" fill="#fef08a"/>
+            </g>
+            <g class="hero-float">
+              <circle cx="48" cy="32" r="13.5" fill="url(#hSunGrad)"/>
+              <ellipse cx="43.5" cy="27" rx="5.2" ry="3.2" transform="rotate(-24 43.5 27)" fill="#ffffff" opacity="0.45"/>
+            </g>
+            <circle class="hero-spark" cx="22" cy="17" r="1.8" fill="#fde68a"/>
+            <circle class="hero-spark" cx="75" cy="46" r="1.6" fill="#fbbf24" style="animation-delay:0.8s;"/>
+          </svg>`
+        },
+        sport: {
+          label: 'Sport-Modus',
+          svg: `<svg viewBox="0 0 96 64" style="width:100%;height:100%;overflow:visible;">
+            <defs>
+              <linearGradient id="sBar1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="100%" stop-color="#0284c7"/></linearGradient>
+              <linearGradient id="sBar2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#5eead4"/><stop offset="100%" stop-color="#0d9488"/></linearGradient>
+              <linearGradient id="sBar3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6ee7b7"/><stop offset="100%" stop-color="#059669"/></linearGradient>
+            </defs>
+            <line x1="16" y1="51" x2="80" y2="51" stroke="rgba(186,230,253,0.28)" stroke-width="1.2"/>
+            <g class="hero-float">
+              <rect x="22" y="33" width="12" height="17" rx="4" fill="url(#sBar1)"/>
+              <rect x="42" y="17" width="12" height="33" rx="4" fill="url(#sBar2)"/>
+              <rect x="62" y="25" width="12" height="25" rx="4" fill="url(#sBar3)"/>
+            </g>
+            <path class="hero-spark" d="M28 16 L29.6 19.4 L33 21 L29.6 22.6 L28 26 L26.4 22.6 L23 21 L26.4 19.4 Z" fill="#bae6fd"/>
+          </svg>`
+        },
+        training: {
+          label: 'Training-Modus',
+          svg: `<svg viewBox="0 0 96 64" style="width:100%;height:100%;overflow:visible;">
+            <defs>
+              <linearGradient id="tPlateGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fdba74"/><stop offset="55%" stop-color="#f97316"/><stop offset="100%" stop-color="#9a3412"/></linearGradient>
+              <linearGradient id="tBarGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#a1a1aa"/></linearGradient>
+            </defs>
+            <circle cx="48" cy="32" r="21" fill="none" stroke="#fb923c" stroke-width="1" stroke-dasharray="2 6" opacity="0.45" class="hero-orbit"/>
+            <g class="hero-float">
+              <rect x="23" y="29.5" width="50" height="5.5" rx="2.5" fill="url(#tBarGrad)"/>
+              <rect x="15" y="19" width="9" height="26" rx="3.2" fill="url(#tPlateGrad)"/>
+              <rect x="26" y="23" width="5" height="18" rx="1.8" fill="#ea580c"/>
+              <rect x="72" y="19" width="9" height="26" rx="3.2" fill="url(#tPlateGrad)"/>
+              <rect x="65" y="23" width="5" height="18" rx="1.8" fill="#ea580c"/>
+            </g>
+            <circle class="hero-spark" cx="48" cy="14" r="2" fill="#fed7aa"/>
+          </svg>`
+        },
+        kite: {
+          label: 'Kite-Modus',
+          svg: `<svg viewBox="0 0 96 64" style="width:100%;height:100%;overflow:visible;">
+            <defs>
+              <linearGradient id="kWingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#99f6e4"/><stop offset="52%" stop-color="#2dd4bf"/><stop offset="100%" stop-color="#0f766e"/>
+              </linearGradient>
+            </defs>
+            <path d="M14 48 Q48 41 82 48" fill="none" stroke="#5eead4" stroke-width="1.4" opacity="0.45"/>
+            <g class="hero-float">
+              <path d="M16 36 C33 13, 66 13, 80 31 C60 28, 36 33, 16 36 Z" fill="url(#kWingGrad)"/>
+              <path d="M24 31 C38 20, 58 20, 70 28" fill="none" stroke="#ffffff" stroke-width="1.4" opacity="0.5"/>
+              <path d="M48 29 Q54 42 44 50" fill="none" stroke="#ccfbf1" stroke-width="1.3" stroke-dasharray="2.5 2.5"/>
+            </g>
+            <circle class="hero-spark" cx="76" cy="16" r="2" fill="#99f6e4"/>
+          </svg>`
+        },
+        padel: {
+          label: 'Padel-Modus',
+          svg: `<svg viewBox="0 0 96 64" style="width:100%;height:100%;overflow:visible;">
+            <defs>
+              <radialGradient id="pFaceGrad" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#a7f3d0"/><stop offset="55%" stop-color="#34d399"/><stop offset="100%" stop-color="#047857"/>
+              </radialGradient>
+            </defs>
+            <circle cx="46" cy="32" r="20" fill="none" stroke="#6ee7b7" stroke-width="1" stroke-dasharray="4 5" opacity="0.42" class="hero-orbit"/>
+            <g class="hero-float">
+              <rect x="54" y="38" width="6.5" height="17" rx="2.5" transform="rotate(-24 57 46)" fill="#6ee7b7"/>
+              <ellipse cx="42" cy="28" rx="17" ry="14" transform="rotate(-24 42 28)" fill="url(#pFaceGrad)"/>
+              <circle cx="37" cy="24" r="1.6" fill="#064e3b" opacity="0.45"/>
+              <circle cx="44" cy="22" r="1.6" fill="#064e3b" opacity="0.45"/>
+              <circle cx="41" cy="30" r="1.6" fill="#064e3b" opacity="0.45"/>
+              <circle cx="48" cy="28" r="1.6" fill="#064e3b" opacity="0.45"/>
+            </g>
+            <circle class="hero-spark" cx="74" cy="19" r="5.5" fill="#bef264"/>
+          </svg>`
+        },
+        fokus: {
+          label: 'Fokus-Modus',
+          svg: `<svg viewBox="0 0 96 64" style="width:100%;height:100%;overflow:visible;">
+            <defs>
+              <linearGradient id="fRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ede9fe"/><stop offset="55%" stop-color="#a78bfa"/><stop offset="100%" stop-color="#6d28d9"/>
+              </linearGradient>
+            </defs>
+            <g class="hero-orbit">
+              <circle cx="48" cy="32" r="22" fill="none" stroke="#c4b5fd" stroke-width="1.2" stroke-dasharray="2 5" opacity="0.6"/>
+              <circle cx="48" cy="10" r="2.2" fill="#ede9fe"/>
+            </g>
+            <g class="hero-float">
+              <circle cx="48" cy="32" r="14.5" fill="rgba(139,92,246,0.18)" stroke="url(#fRingGrad)" stroke-width="2.8"/>
+              <path d="M48 23.5 V32 L54.5 36" fill="none" stroke="#f5f3ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="48" cy="32" r="2.2" fill="#ddd6fe"/>
+            </g>
+          </svg>`
+        }
+      };
+
+      function applyHeroSceneVisual() {
+        const scene = HERO_SCENES[heroSceneIndex] || 'aura';
+        const btn = byId('heroIllustrationBtn');
+        const tag = byId('heroSceneTag');
+        if (btn) btn.setAttribute('data-scene', scene);
+        if (tag) tag.textContent = HERO_SCENE_LABELS[scene];
+      }
+
+      function triggerHeroBurst(showFeedback = false) {
+        const btn = byId('heroIllustrationBtn');
+        const container = byId('heroIllustrationContainer');
+        applyHeroSceneVisual();
+        if (container) {
+          container.classList.remove('hero-pop');
+          void container.offsetWidth;
+          container.classList.add('hero-pop');
+        }
+        if (btn) {
+          btn.classList.remove('hero-burst');
+          void btn.offsetWidth;
+          btn.classList.add('hero-burst');
+        }
+        if (showFeedback) {
+          const activeKey = HERO_META[state.activeTab] ? state.activeTab : 'heute';
+          toast(`${HERO_META[activeKey].label} · ${HERO_SCENE_LABELS[HERO_SCENES[heroSceneIndex]]}`);
+        }
+      }
+
+      function updateHeroTheme(tab) {
+        const key = HERO_META[tab] ? tab : 'heute';
+        document.body.setAttribute('data-theme', key);
+        if (byId('heroModeText')) byId('heroModeText').textContent = HERO_META[key].label;
+        const container = byId('heroIllustrationContainer');
+        if (container) container.innerHTML = HERO_META[key].svg;
+        triggerHeroBurst(false);
+      }
+
+      const heroStageBtn = byId('heroIllustrationBtn');
+      heroStageBtn?.addEventListener('click', () => {
+        heroSceneIndex = (heroSceneIndex + 1) % HERO_SCENES.length;
+        triggerHeroBurst(true);
+      });
+      heroStageBtn?.addEventListener('pointermove', e => {
+        if (e.pointerType !== 'mouse' || !heroStageBtn) return;
+        const rect = heroStageBtn.getBoundingClientRect();
+        const nx = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
+        const ny = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
+        heroStageBtn.style.transform = `perspective(420px) rotateX(${(-ny * 10).toFixed(1)}deg) rotateY(${(nx * 12).toFixed(1)}deg) scale(1.04)`;
+      });
+      heroStageBtn?.addEventListener('pointerleave', () => {
+        if (heroStageBtn) heroStageBtn.style.transform = '';
+      });
+
+      function showRuntimeError(msg) {
+        const banner = byId('runtimeErrorBanner');
+        const txt = byId('runtimeErrorText');
+        if (banner && txt) { txt.textContent = `Hinweis: ${msg}`; banner.classList.remove('hidden'); }
+      }
+      window.addEventListener('error', ev => showRuntimeError(ev?.message || 'Skriptfehler'));
+
+      const DEFAULT_PROTEIN_PRESETS = [
+        { id: 'p_shake', name: 'Eiweiß-Shake', grams: 30 },
+        { id: 'p_quark', name: 'Magerquark 250 g', grams: 30 },
+        { id: 'p_cottage', name: 'Körniger Frischkäse', grams: 24 },
+        { id: 'p_eggs', name: 'Eier (3 Stück)', grams: 19 },
+        { id: 'p_meat', name: 'Hähnchen / Fisch', grams: 40 }
+      ];
+      const DEFAULT_SUPPLEMENTS = [
+        { id: 's_creatine', name: 'Kreatin', dose: '5 g' },
+        { id: 's_vitd', name: 'Vitamin D3', dose: '4000 IE' },
+        { id: 's_omega', name: 'Omega-3', dose: '2 g' },
+        { id: 's_mag', name: 'Magnesium', dose: '300 mg' },
+        { id: 's_elyte', name: 'Elektrolyte', dose: '1 Stick' }
+      ];
+      const DEFAULT_KITE_TAGS = ['Flachwasser', 'Kabbel', 'Böig', 'Upwind/Halsen'];
+      const DEFAULT_KITE_WIND_TAGS = ['8–11 kn', '12–15 kn', '16–20 kn', '21–25 kn', '26+ kn'];
+      const DEFAULT_KITE_SPOT_TAGS = ['Fehmarn / Gold', 'Pelzerhaken', 'Dahme', 'Heiligenhafen', 'Poel'];
+      const DEFAULT_KITE_WEATHER_TAGS = ['Sonne', 'Wolken', 'Böig', 'Regen', 'Kalt', 'Mild'];
+      const DEFAULT_KITE_GEAR_TAGS = ['12 m² Nexus', '9 m² Nexus', '140 cm Twin-Tip', '155 cm SU-2 Bigfoot'];
+      const DEFAULT_PADEL_COURT_TAGS = ['Indoor', 'Outdoor', 'Panoramaglas', 'Sand', 'Einzel'];
+      const DEFAULT_WORKOUT_SUBCATEGORIES = {
+        Kraft: ['Push', 'Pull', 'Legs', 'Oberkörper', 'Core'],
+        Cardio: ['Zone 2', 'Laufen', 'Rad', 'HIIT'],
+        Stretch: ['Mobility', 'Hüfte & BWS', 'Yoga', 'Cooldown']
+      };
+      const DEFAULT_WORKOUT_PLANS = [
+        { id: 'plan_push', type: 'Kraft', subcategory: 'Push', title: 'Push', duration: 50, intensity: 4, load: '80' },
+        { id: 'plan_z2', type: 'Cardio', subcategory: 'Zone 2', title: 'Zone 2', duration: 45, intensity: 3, load: '' }
+      ];
+      const DEFAULT_MILESTONES = [
+        { id: 'm_1', title: 'Dashboard-Routine 7 Tage halten', done: false },
+        { id: 'm_2', title: 'Kite-Spots & Gear pflegen', done: false }
+      ];
+
+      function todayISO() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+      function weekCutoffISO() {
+        const d = new Date(); d.setDate(d.getDate() - 6);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+      function rangeWindow(rangeKey) {
+        const endISO = todayISO();
+        if (rangeKey === 'all') return { startISO: '', prevStartISO: '', prevEndISO: '', endISO, days: 30, label: 'Gesamt' };
+        const days = rangeKey === '30d' ? 30 : rangeKey === '90d' ? 90 : 7;
+        const start = new Date(); start.setDate(start.getDate() - (days - 1));
+        const prevEnd = new Date(start); prevEnd.setDate(prevEnd.getDate() - 1);
+        const prevStart = new Date(prevEnd); prevStart.setDate(prevStart.getDate() - (days - 1));
+        const fmt = dt => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+        return { startISO: fmt(start), prevStartISO: fmt(prevStart), prevEndISO: fmt(prevEnd), endISO, days, label: `Letzte ${days} Tage` };
+      }
+      function nowTimeLabel() { const d = new Date(); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; }
+      function clamp(val, min, max, fallback) { const n = Number(val); return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback; }
+      function esc(str) { return String(str ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
+      function normalizeTags(list, fallback) {
+        if (!Array.isArray(list) || !list.length) return [...fallback];
+        const cleaned = Array.from(new Set(list.map(t => String(t ?? '').trim()).filter(Boolean)));
+        return cleaned.length ? cleaned : [...fallback];
+      }
+      function normalizeProteinPresets(list) {
+        if (!Array.isArray(list) || !list.length) return DEFAULT_PROTEIN_PRESETS.map(x => ({ ...x }));
+        return list.map((item, i) => ({ id: String(item?.id || `p_${i}`), name: String(item?.name || 'Preset').trim() || 'Preset', grams: clamp(item?.grams, 1, 200, 25) }));
+      }
+      function normalizeSupplements(list) {
+        if (!Array.isArray(list) || !list.length) return DEFAULT_SUPPLEMENTS.map(x => ({ ...x }));
+        return list.map((item, i) => ({ id: String(item?.id || `s_${i}`), name: String(item?.name || 'Supplement').trim() || 'Supplement', dose: String(item?.dose || '').trim() }));
+      }
+      function formatWorkoutLoad(rawLoad) {
+        const clean = String(rawLoad ?? '').trim().replace(/^\(|\)$/g, '').trim();
+        if (!clean) return '';
+        const normalized = clean.replace(/\s*kg\s*$/i, '').trim() || clean;
+        return `(${normalized} kg)`;
+      }
+      function parseLoadKg(rawLoad) {
+        const clean = String(rawLoad ?? '').replace(',', '.').match(/[\d.]+/);
+        if (!clean) return 0;
+        const n = Number(clean[0]);
+        return Number.isFinite(n) ? n : 0;
+      }
+      function estimateKcal(sport, duration, intensity) {
+        const mins = Math.max(0, Number(duration || 0));
+        const mult = 0.72 + (clamp(intensity, 1, 5, 3) - 1) * 0.16;
+        const baseRate = sport === 'Kite' ? 7.2 : sport === 'Padel' ? 8.0 : 6.4;
+        return Math.round(mins * baseRate * mult);
+      }
+
+      function normalizeDailyHistory(raw) {
+        const out = {};
+        if (!raw || typeof raw !== 'object') return out;
+        Object.entries(raw).forEach(([dateKey, entry]) => {
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey) || !entry || typeof entry !== 'object') return;
+          out[dateKey] = {
+            hydration: clamp(entry.hydration, 0, 12000, 0),
+            hydrationGoal: clamp(entry.hydrationGoal, 500, 6000, 2500),
+            protein: clamp(entry.protein, 0, 1000, 0),
+            proteinGoal: clamp(entry.proteinGoal, 50, 400, 150),
+            sleepStatus: String(entry.sleepStatus || '').trim(),
+            sleepHours: Number(entry.sleepHours || 0) || 0,
+            sleepRating: clamp(entry.sleepRating, 0, 5, 0),
+            sleepNote: String(entry.sleepNote || '').trim()
+          };
+        });
+        return out;
+      }
+
+      function defaultState() {
+        const today = todayISO();
+        return {
+          schemaVersion: SCHEMA_VERSION,
+          appVersion: APP_VERSION,
+          activeTab: 'heute',
+          lastExportAt: '',
+          hydration: { date: today, amount: 0, goal: 2500, history: [] },
+          protein: { date: today, goal: 150, presets: DEFAULT_PROTEIN_PRESETS.map(x => ({ ...x })), logs: [] },
+          sleep: { date: today, status: '', hours: '', rating: 4, note: '' },
+          dailyHistory: {},
+          supplements: DEFAULT_SUPPLEMENTS.map(x => ({ ...x })),
+          supplementChecks: { date: today, doneIds: [], undoStack: [] },
+          focus: { secondsLeft: 25 * 60, presetMinutes: 25, running: false, sessionsToday: 0, date: today },
+          workouts: [],
+          workoutSubcategories: { Kraft: [...DEFAULT_WORKOUT_SUBCATEGORIES.Kraft], Cardio: [...DEFAULT_WORKOUT_SUBCATEGORIES.Cardio], Stretch: [...DEFAULT_WORKOUT_SUBCATEGORIES.Stretch] },
+          workoutPlans: DEFAULT_WORKOUT_PLANS.map(x => ({ ...x })),
+          kiteTags: [...DEFAULT_KITE_TAGS],
+          kiteWindTags: [...DEFAULT_KITE_WIND_TAGS],
+          kiteSpotTags: [...DEFAULT_KITE_SPOT_TAGS],
+          kiteWeatherTags: [...DEFAULT_KITE_WEATHER_TAGS],
+          kiteGearTags: [...DEFAULT_KITE_GEAR_TAGS],
+          kiteSessions: [],
+          padelCourtTags: [...DEFAULT_PADEL_COURT_TAGS],
+          padelSessions: [],
+          milestones: DEFAULT_MILESTONES.map(x => ({ ...x }))
+        };
+      }
+
+      function readStorage(key) { try { return localStorage.getItem(key); } catch (_) { return null; } }
+      function writeStorage(key, value) { try { localStorage.setItem(key, value); return true; } catch (_) { return false; } }
+
+      function hydrateState(raw) {
+        const base = defaultState();
+        if (!raw || typeof raw !== 'object') return base;
+        const today = todayISO();
+        const h = raw.hydration || {};
+        const p = raw.protein || {};
+        const sl = raw.sleep || {};
+        const sc = raw.supplementChecks || {};
+        const f = raw.focus || {};
+        const sub = raw.workoutSubcategories || {};
+        return {
+          schemaVersion: SCHEMA_VERSION,
+          appVersion: APP_VERSION,
+          activeTab: ['heute', 'sport', 'training', 'kite', 'padel', 'fokus'].includes(raw.activeTab) ? raw.activeTab : 'heute',
+          lastExportAt: typeof raw.lastExportAt === 'string' ? raw.lastExportAt : '',
+          hydration: {
+            date: today,
+            amount: h.date === today ? clamp(h.amount, 0, 12000, 0) : 0,
+            goal: clamp(Math.round((Number(h.goal) || 2500) / 250) * 250, 500, 6000, 2500),
+            history: h.date === today && Array.isArray(h.history) ? h.history.map(Number).filter(Number.isFinite) : []
+          },
+          protein: {
+            date: today,
+            goal: clamp(p.goal, 50, 400, 150),
+            presets: normalizeProteinPresets(p.presets),
+            logs: p.date === today && Array.isArray(p.logs) ? p.logs : []
+          },
+          sleep: {
+            date: today,
+            status: sl.date === today ? String(sl.status || '').trim() : '',
+            hours: sl.date === today && sl.hours !== '' && sl.hours !== undefined && sl.hours !== null ? clamp(sl.hours, 0, 24, '') : '',
+            rating: sl.date === today ? clamp(sl.rating, 1, 5, 4) : 4,
+            note: sl.date === today ? String(sl.note || '').trim() : ''
+          },
+          dailyHistory: normalizeDailyHistory(raw.dailyHistory),
+          supplements: normalizeSupplements(raw.supplements),
+          supplementChecks: {
+            date: today,
+            doneIds: sc.date === today && Array.isArray(sc.doneIds) ? sc.doneIds.map(String) : [],
+            undoStack: sc.date === today && Array.isArray(sc.undoStack) ? sc.undoStack : []
+          },
+          focus: {
+            secondsLeft: clamp(f.secondsLeft, 0, 3600, 25 * 60),
+            presetMinutes: [15, 25, 45].includes(Number(f.presetMinutes)) ? Number(f.presetMinutes) : 25,
+            running: false,
+            sessionsToday: f.date === today ? clamp(f.sessionsToday, 0, 99, 0) : 0,
+            date: today
+          },
+          workouts: Array.isArray(raw.workouts) ? raw.workouts : [],
+          workoutSubcategories: {
+            Kraft: normalizeTags(sub.Kraft, DEFAULT_WORKOUT_SUBCATEGORIES.Kraft),
+            Cardio: normalizeTags(sub.Cardio, DEFAULT_WORKOUT_SUBCATEGORIES.Cardio),
+            Stretch: normalizeTags(sub.Stretch, DEFAULT_WORKOUT_SUBCATEGORIES.Stretch)
+          },
+          workoutPlans: Array.isArray(raw.workoutPlans) ? raw.workoutPlans : DEFAULT_WORKOUT_PLANS.map(x => ({ ...x })),
+          kiteTags: normalizeTags(raw.kiteTags, DEFAULT_KITE_TAGS),
+          kiteWindTags: normalizeTags(raw.kiteWindTags, DEFAULT_KITE_WIND_TAGS),
+          kiteSpotTags: normalizeTags(raw.kiteSpotTags, DEFAULT_KITE_SPOT_TAGS),
+          kiteWeatherTags: normalizeTags(raw.kiteWeatherTags, DEFAULT_KITE_WEATHER_TAGS),
+          kiteGearTags: normalizeTags(raw.kiteGearTags, DEFAULT_KITE_GEAR_TAGS),
+          kiteSessions: Array.isArray(raw.kiteSessions) ? raw.kiteSessions : [],
+          padelCourtTags: normalizeTags(raw.padelCourtTags, DEFAULT_PADEL_COURT_TAGS),
+          padelSessions: Array.isArray(raw.padelSessions) ? raw.padelSessions : [],
+          milestones: Array.isArray(raw.milestones) ? raw.milestones : DEFAULT_MILESTONES.map(x => ({ ...x }))
+        };
+      }
+
+      function loadInitialState() {
+        const rawMain = readStorage(STORAGE_KEY);
+        if (rawMain) { try { return hydrateState(JSON.parse(rawMain)); } catch (_) {} }
+        for (const legacyKey of LEGACY_KEYS) {
+          const rawLegacy = readStorage(legacyKey);
+          if (rawLegacy) {
+            try { const migrated = hydrateState(JSON.parse(rawLegacy)); writeStorage(STORAGE_KEY, JSON.stringify(migrated)); return migrated; } catch (_) {}
+          }
+        }
+        return defaultState();
+      }
+
+      let state = loadInitialState();
+      function saveState() { state.schemaVersion = SCHEMA_VERSION; state.appVersion = APP_VERSION; return writeStorage(STORAGE_KEY, JSON.stringify(state)); }
+
+      let proteinEditMode = false, suppEditMode = false, workoutSubcatEditMode = false;
+      let kiteSpotEditMode = false, kiteWindEditMode = false, kiteTagsEditMode = false, kiteWeatherEditMode = false, kiteGearEditMode = false, padelCourtEditMode = false;
+      let workoutFilter = 'all', kiteFilter = 'all', padelFilter = 'all', dailyHistoryRange = '7d';
+      let sleepDraftStatus = state.sleep?.status || '', sleepDraftRating = clamp(state.sleep?.rating, 1, 5, 4);
+      let sportRange = '7d', sportDiscipline = 'all', kiteStatRange = 'all', padelStatRange = 'all';
+      let workoutType = 'Kraft', selectedWorkoutSubcat = '', workoutIntensity = 3;
+      let kiteIntensity = 3, kiteRating = 4, padelRating = 4;
+      let selectedKiteSpotTag = '';
+      let selectedKiteWindTags = new Set(), selectedKiteTags = new Set(), selectedKiteWeatherTags = new Set(), selectedKiteGearTags = new Set(), selectedPadelCourtTags = new Set();
+      let pendingImport = null, timerInterval = null, toastTimer = null;
+
+      function toast(msg) {
+        const box = byId('toastBox'); if (!box) return;
+        box.textContent = msg; box.classList.remove('hidden');
+        clearTimeout(toastTimer); toastTimer = setTimeout(() => box.classList.add('hidden'), 2200);
+      }
+
+      function syncDailyHistoryEntry(dateKey, data) {
+        if (!dateKey || !/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return;
+        state.dailyHistory = normalizeDailyHistory(state.dailyHistory);
+        const prev = state.dailyHistory[dateKey] || {};
+        state.dailyHistory[dateKey] = {
+          hydration: clamp(data.hydration ?? prev.hydration, 0, 12000, 0),
+          hydrationGoal: clamp(data.hydrationGoal ?? prev.hydrationGoal, 500, 6000, state.hydration?.goal || 2500),
+          protein: clamp(data.protein ?? prev.protein, 0, 1000, 0),
+          proteinGoal: clamp(data.proteinGoal ?? prev.proteinGoal, 50, 400, state.protein?.goal || 150),
+          sleepStatus: String(data.sleepStatus ?? prev.sleepStatus ?? '').trim(),
+          sleepHours: Number(data.sleepHours ?? prev.sleepHours ?? 0) || 0,
+          sleepRating: clamp(data.sleepRating ?? prev.sleepRating, 0, 5, 0),
+          sleepNote: String(data.sleepNote ?? prev.sleepNote ?? '').trim()
+        };
+      }
+
+      function syncTodayToHistory() {
+        const today = todayISO();
+        const pTotal = (state.protein?.logs || []).reduce((sum, x) => sum + Number(x.grams || 0), 0);
+        const sl = state.sleep || {};
+        syncDailyHistoryEntry(today, {
+          hydration: state.hydration?.amount || 0,
+          hydrationGoal: state.hydration?.goal || 2500,
+          protein: pTotal,
+          proteinGoal: state.protein?.goal || 150,
+          sleepStatus: sl.date === today ? (sl.status || '') : '',
+          sleepHours: sl.date === today && sl.hours !== '' && sl.hours !== undefined ? Number(sl.hours) : 0,
+          sleepRating: sl.date === today && sl.status ? clamp(sl.rating, 1, 5, 0) : 0,
+          sleepNote: sl.date === today ? (sl.note || '') : ''
+        });
+      }
+
+      function ensureTodayState(silent = false) {
+        const today = todayISO();
+        let changed = false;
+        const archiveDates = new Set([state.hydration?.date, state.protein?.date, state.sleep?.date].filter(d => d && d !== today));
+        archiveDates.forEach(oldDate => {
+          const oldH = state.hydration?.date === oldDate ? state.hydration : null;
+          const oldP = state.protein?.date === oldDate ? state.protein : null;
+          const oldS = state.sleep?.date === oldDate ? state.sleep : null;
+          const oldPTotal = oldP ? (oldP.logs || []).reduce((sum, x) => sum + Number(x.grams || 0), 0) : undefined;
+          if ((oldH && oldH.amount > 0) || (oldPTotal && oldPTotal > 0) || (oldS && (oldS.status || oldS.note || oldS.hours))) {
+            syncDailyHistoryEntry(oldDate, {
+              hydration: oldH ? oldH.amount : undefined,
+              hydrationGoal: oldH ? oldH.goal : undefined,
+              protein: oldPTotal,
+              proteinGoal: oldP ? oldP.goal : undefined,
+              sleepStatus: oldS ? oldS.status : undefined,
+              sleepHours: oldS && oldS.hours !== '' ? Number(oldS.hours) : undefined,
+              sleepRating: oldS && oldS.status ? oldS.rating : undefined,
+              sleepNote: oldS ? oldS.note : undefined
+            });
+          }
+        });
+        if (!state.hydration || state.hydration.date !== today) { state.hydration = { ...(state.hydration || { goal: 2500 }), date: today, amount: 0, history: [] }; changed = true; }
+        if (!state.protein || state.protein.date !== today) { state.protein = { ...(state.protein || { goal: 150, presets: DEFAULT_PROTEIN_PRESETS.map(x => ({ ...x })) }), date: today, logs: [] }; changed = true; }
+        if (!state.sleep || state.sleep.date !== today) { state.sleep = { date: today, status: '', hours: '', rating: 4, note: '' }; sleepDraftStatus = ''; sleepDraftRating = 4; changed = true; }
+        if (!state.supplementChecks || state.supplementChecks.date !== today) { state.supplementChecks = { date: today, doneIds: [], undoStack: [] }; changed = true; }
+        if (!state.focus || state.focus.date !== today) { state.focus = { ...(state.focus || { secondsLeft: 25 * 60, presetMinutes: 25, running: false }), date: today, sessionsToday: 0 }; changed = true; }
+        if (changed) {
+          if (byId('workoutDateInput')) byId('workoutDateInput').value = today;
+          if (byId('kiteDateInput')) byId('kiteDateInput').value = today;
+          if (byId('padelDateInput')) byId('padelDateInput').value = today;
+          saveState();
+          if (!silent) { renderActiveTab(); toast('Neuer Tag – Tageswerte auf 0 gesetzt'); }
+        }
+        return changed;
+      }
+
+      function moveItem(arr, index, delta) {
+        const target = index + delta;
+        if (index < 0 || target < 0 || index >= arr.length || target >= arr.length) return;
+        const [item] = arr.splice(index, 1); arr.splice(target, 0, item);
+      }
+
+      function getAllSessions() {
+        return [
+          ...(state.workouts || []).map(x => ({ ...x, sport: x.type || 'Training', label: x.subcategory || x.type || 'Training' })),
+          ...(state.kiteSessions || []).map(x => ({ ...x, sport: 'Kite', label: x.spot || 'Kite' })),
+          ...(state.padelSessions || []).map(x => ({ ...x, sport: 'Padel', label: x.court || 'Padel', intensity: x.rating || 3 }))
+        ].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+      }
+
+      function computeStreak() {
+        const dates = new Set(getAllSessions().map(s => s.date).filter(Boolean));
+        let streak = 0; const cursor = new Date();
+        for (let i = 0; i < 365; i++) {
+          const iso = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, '0')}-${String(cursor.getDate()).padStart(2, '0')}`;
+          if (dates.has(iso)) { streak++; cursor.setDate(cursor.getDate() - 1); }
+          else if (i === 0) cursor.setDate(cursor.getDate() - 1);
+          else break;
+        }
+        return streak;
+      }
+
+      function getBackupAgeDays() {
+        if (!state.lastExportAt) return null;
+        const ts = Date.parse(state.lastExportAt);
+        return Number.isFinite(ts) ? Math.floor((Date.now() - ts) / 86400000) : null;
+      }
+
+      function renderBackupReminder() {
+        const days = getBackupAgeDays(), isDue = days === null || days >= 7;
+        byId('openBackupBtn')?.classList.toggle('backup-due', isDue);
+        byId('backupReminderDot')?.classList.toggle('hidden', !isDue);
+        if (byId('backupReminderBox')) {
+          byId('backupReminderBox').textContent = days === null ? 'Auto-Backup-Erinnerung: Noch kein JSON-Export erstellt.' : days >= 7 ? `Auto-Backup-Erinnerung: Letzter Export vor ${days} Tagen (${state.lastExportAt.slice(0, 10)}).` : `Backup aktuell: Letzter Export vor ${days} Tag(en) (${state.lastExportAt.slice(0, 10)}).`;
+        }
+      }
+
+      function renderHeader() {
+        if (byId('headerDateLabel')) byId('headerDateLabel').textContent = new Date().toLocaleDateString('de-DE', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+        const streak = computeStreak();
+        if (byId('streakDays')) byId('streakDays').textContent = `${streak}d`;
+        if (byId('streakFlames')) byId('streakFlames').textContent = streak >= 7 ? '🔥🔥🔥' : streak >= 3 ? '🔥🔥' : '🔥';
+        renderBackupReminder();
+      }
+
+      function switchTab(tab) {
+        ensureTodayState(true);
+        state.activeTab = ['heute', 'sport', 'training', 'kite', 'padel', 'fokus'].includes(tab) ? tab : 'heute';
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('active-pill', btn.dataset.tab === state.activeTab));
+        document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.toggle('hidden', panel.id !== `tab-${state.activeTab}`));
+        updateHeroTheme(state.activeTab);
+        saveState(); renderActiveTab();
+      }
+
+      function renderDailyHistory() {
+        document.querySelectorAll('[data-history-range]').forEach(b => b.classList.toggle('active-pill', b.dataset.historyRange === dailyHistoryRange));
+        const today = todayISO();
+        syncTodayToHistory();
+        const daysLimit = dailyHistoryRange === '7d' ? 7 : dailyHistoryRange === '14d' ? 14 : dailyHistoryRange === '30d' ? 30 : 0;
+        let startISO = '';
+        if (daysLimit > 0) { const d = new Date(); d.setDate(d.getDate() - (daysLimit - 1)); startISO = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+        const entries = Object.entries(state.dailyHistory || {}).filter(([dk]) => !startISO || dk >= startISO).sort((a, b) => b[0].localeCompare(a[0]));
+        const totalDays = entries.length;
+        const hHit = entries.filter(([, e]) => Number(e.hydration || 0) >= Math.max(500, Number(e.hydrationGoal || 2500))).length;
+        const pHit = entries.filter(([, e]) => Number(e.protein || 0) >= Math.max(1, Number(e.proteinGoal || 150))).length;
+        if (byId('historyHydrationKpi')) byId('historyHydrationKpi').textContent = `Hydration-Ziel erreicht: ${hHit} / ${totalDays} Tage (${totalDays ? Math.round(hHit / totalDays * 100) : 0}%)`;
+        if (byId('historyProteinKpi')) byId('historyProteinKpi').textContent = `Eiweiß-Ziel erreicht: ${pHit} / ${totalDays} Tage (${totalDays ? Math.round(pHit / totalDays * 100) : 0}%)`;
+        const body = byId('dailyHistoryBody'); if (!body) return;
+        if (!entries.length) { body.innerHTML = '<tr><td colspan="5" style="color:var(--text-muted);text-align:center;padding:16px;">Noch keine Verlaufsdaten im gewählten Zeitraum.</td></tr>'; return; }
+        body.innerHTML = entries.map(([dateKey, e]) => {
+          const isToday = dateKey === today, hVal = Number(e.hydration || 0), hGoal = Math.max(500, Number(e.hydrationGoal || 2500)), hOk = hVal >= hGoal;
+          const pVal = Number(e.protein || 0), pGoal = Math.max(1, Number(e.proteinGoal || 150)), pOk = pVal >= pGoal;
+          const sleepParts = [];
+          if (e.sleepStatus) sleepParts.push(esc(e.sleepStatus));
+          if (Number(e.sleepHours) > 0) sleepParts.push(`${Number(e.sleepHours)}h`);
+          if (Number(e.sleepRating) > 0) sleepParts.push(`${Number(e.sleepRating)}★`);
+          return `<tr>
+            <td style="font-weight:800;">${esc(dateKey)}${isToday ? ' <span class="chip" style="background:rgba(251,191,36,0.16);color:#fde68a;margin-left:4px;">Heute</span>' : ''}</td>
+            <td>${hVal} / ${hGoal} ml <span class="chip" style="margin-left:4px;background:${hOk ? 'rgba(52,211,153,0.16)' : 'rgba(255,255,255,0.06)'};color:${hOk ? '#6ee7b7' : '#a1a1aa'};">${hOk ? '✓' : '–'}</span></td>
+            <td>${pVal} / ${pGoal} g <span class="chip" style="margin-left:4px;background:${pOk ? 'rgba(52,211,153,0.16)' : 'rgba(255,255,255,0.06)'};color:${pOk ? '#6ee7b7' : '#a1a1aa'};">${pOk ? '✓' : '–'}</span></td>
+            <td title="${esc(e.sleepNote || '')}" style="color:${sleepParts.length ? '#ddd6fe' : 'var(--text-muted)'};">${sleepParts.length ? sleepParts.join(' · ') : '–'}</td>
+            <td style="text-align:right;">${isToday ? '<span style="font-size:10px;color:var(--text-muted);">Live</span>' : `<button type="button" data-del-history="${esc(dateKey)}" class="pill" style="padding:3px 7px;font-size:10px;color:#fda4af;">✕</button>`}</td>
+          </tr>`;
+        }).join('');
+      }
+
+      function renderToday() {
+        const h = state.hydration, hPct = Math.min(100, Math.round((h.amount / Math.max(500, h.goal)) * 100));
+        byId('hydrationAmount').textContent = `${h.amount} ml`; byId('hydrationGoalLabel').textContent = `Ziel ${h.goal} ml`; byId('hydrationPct').textContent = `${hPct}%`; byId('hydrationBar').style.width = `${hPct}%`;
+
+        const p = state.protein, pTotal = (p.logs || []).reduce((sum, x) => sum + Number(x.grams || 0), 0), pPct = Math.min(100, Math.round((pTotal / Math.max(1, p.goal)) * 100));
+        byId('proteinTotal').textContent = `${pTotal} g`; byId('proteinGoalLabel').textContent = `Ziel ${p.goal} g`; byId('proteinBar').style.width = `${pPct}%`;
+        byId('proteinEditToggle').textContent = proteinEditMode ? 'Fertig' : 'Bearbeiten'; byId('proteinEditor').classList.toggle('hidden', !proteinEditMode); byId('proteinGoalInput').value = p.goal;
+        byId('proteinPresets').innerHTML = p.presets.map(pr => `<button type="button" data-add-protein="${esc(pr.id)}" class="pill" style="padding:5px 10px;font-size:11px;font-weight:700;color:#fef3c7;">${esc(pr.name)} <span style="color:#fbbf24;">+${pr.grams}g</span></button>`).join('');
+        byId('proteinPresetList').innerHTML = p.presets.map((pr, i) => `<div class="between" style="gap:5px;font-size:11px;"><input type="text" data-edit-preset-name="${i}" value="${esc(pr.name)}" class="input-field" style="flex:1;min-width:90px;padding:4px 7px;font-size:11px;" /><input type="number" min="1" max="200" data-edit-preset-grams="${i}" value="${pr.grams}" class="input-field tabular" style="width:54px;padding:4px 6px;font-size:11px;" /><button type="button" data-move-preset="${i}:-1" class="pill" style="padding:4px 7px;font-size:10px;">↑</button><button type="button" data-move-preset="${i}:1" class="pill" style="padding:4px 7px;font-size:10px;">↓</button><button type="button" data-del-preset="${i}" class="pill" style="padding:4px 7px;font-size:10px;color:#fda4af;">✕</button></div>`).join('');
+        byId('proteinLog').innerHTML = (p.logs || []).slice(0, 8).map(l => `<div class="between"><span>${esc(l.label)} <span style="opacity:0.65;">${esc(l.time || '')}</span></span><span class="tabular" style="color:#fde68a;font-weight:700;">+${l.grams}g</span></div>`).join('');
+
+        const doneSet = new Set(state.supplementChecks.doneIds || []), totalSupp = state.supplements.length, doneCount = state.supplements.filter(s => doneSet.has(s.id)).length, sPct = totalSupp ? Math.round((doneCount / totalSupp) * 100) : 0;
+        byId('suppProgressLabel').textContent = `${doneCount} / ${totalSupp} erledigt`; byId('suppPct').textContent = `${sPct}%`; byId('suppBar').style.width = `${sPct}%`;
+        byId('suppEditToggle').textContent = suppEditMode ? 'Fertig' : 'Bearbeiten'; byId('suppEditor').classList.toggle('hidden', !suppEditMode);
+        byId('suppList').innerHTML = state.supplements.map(s => { const checked = doneSet.has(s.id); return `<button type="button" data-toggle-supp="${esc(s.id)}" class="pill between" style="width:100%;padding:8px 12px;font-size:12px;${checked ? 'background:rgba(52,211,153,0.16);border-color:rgba(52,211,153,0.45);color:#a7f3d0;' : ''}"><span style="font-weight:700;">${checked ? '✓ ' : ''}${esc(s.name)}</span><span style="font-size:11px;color:var(--text-muted);">${esc(s.dose)}</span></button>`; }).join('');
+        byId('suppEditorList').innerHTML = state.supplements.map((s, i) => `<div class="between" style="gap:5px;font-size:11px;"><input type="text" data-edit-supp-name="${i}" value="${esc(s.name)}" class="input-field" style="flex:1;min-width:90px;padding:4px 7px;font-size:11px;" /><input type="text" data-edit-supp-dose="${i}" value="${esc(s.dose)}" class="input-field" style="width:68px;padding:4px 6px;font-size:11px;" /><button type="button" data-move-supp="${i}:-1" class="pill" style="padding:4px 7px;font-size:10px;">↑</button><button type="button" data-move-supp="${i}:1" class="pill" style="padding:4px 7px;font-size:10px;">↓</button><button type="button" data-del-supp="${i}" class="pill" style="padding:4px 7px;font-size:10px;color:#fda4af;">✕</button></div>`).join('');
+
+        const cutoffISO = weekCutoffISO(), recent = getAllSessions().filter(s => (s.date || '') >= cutoffISO), activeDays = new Set(recent.map(s => s.date)).size, totalMin = recent.reduce((acc, s) => acc + Number(s.duration || 0), 0);
+        const avgInt = recent.length ? recent.reduce((acc, s) => acc + Number(s.intensity || 3), 0) / recent.length : 0;
+        byId('weekRingCircle').setAttribute('stroke-dashoffset', String(2 * Math.PI * 34 * (1 - Math.min(1, activeDays / 4))));
+        byId('weekRingTitle').textContent = `${activeDays} / 4 aktive Tage`; byId('weekRingSub').textContent = `${totalMin} min Gesamtvolumen`;
+        const badge = byId('deloadBadge'), text = byId('deloadText');
+        if (!recent.length) { badge.textContent = 'Bereit'; badge.style.background = 'rgba(52,211,153,0.16)'; badge.style.color = '#6ee7b7'; text.textContent = 'Noch keine Sessions im 7-Tage-Fenster.'; }
+        else if (avgInt >= 4.2 || totalMin >= 540) { badge.textContent = 'Deload prüfen'; badge.style.background = 'rgba(245,158,11,0.22)'; badge.style.color = '#fde68a'; text.textContent = `Hohe Last (Ø Intensität ${avgInt.toFixed(1)}, ${totalMin} min). Mobility oder Pause einplanen.`; }
+        else { badge.textContent = 'Im Sweet Spot'; badge.style.background = 'rgba(52,211,153,0.16)'; badge.style.color = '#6ee7b7'; text.textContent = `Ausgewogenes 7-Tage-Fenster (Ø Intensität ${avgInt.toFixed(1)}, ${totalMin} min).`; }
+
+        document.querySelectorAll('.sleep-status-btn').forEach(btn => btn.classList.toggle('active-pill', btn.dataset.sleepStatus === sleepDraftStatus));
+        document.querySelectorAll('.sleep-rating-btn').forEach(btn => btn.classList.toggle('active-pill', Number(btn.dataset.sleepRating) === Number(sleepDraftRating)));
+        const sl = state.sleep || {};
+        if (byId('sleepTodaySummary')) byId('sleepTodaySummary').textContent = sl.status ? `Heute gespeichert: ${sl.status}${sl.hours !== '' && Number(sl.hours) > 0 ? ` · ${sl.hours}h` : ''}${sl.rating ? ` · ${sl.rating}★` : ''}${sl.note ? ` · "${sl.note}"` : ''}` : 'Heute noch nicht gespeichert.';
+        renderDailyHistory();
+      }
+
+      function renderDistBars(containerId, entries, color, suffix = 'x') {
+        const el = byId(containerId); if (!el) return;
+        if (!entries.length) { el.innerHTML = '<span style="color:var(--text-muted);">Keine Daten</span>'; return; }
+        const maxVal = Math.max(1, ...entries.map(([, v]) => v));
+        el.innerHTML = entries.map(([label, val]) => `<div class="dist-row"><div class="between tabular"><span>${esc(label)}</span><span style="color:var(--text-muted);">${val}${suffix}</span></div><div class="dist-bar-track"><div class="dist-bar-fill" style="width:${(val / maxVal) * 100}%;background:${color};"></div></div></div>`).join('');
+      }
+
+      function getFilteredSportData(win) {
+        const inRange = (item, sISO, eISO) => { const dt = String(item.date || ''); return dt && (!sISO || dt >= sISO) && (!eISO || dt <= eISO); };
+        const includeW = sportDiscipline === 'all' || sportDiscipline === 'training', includeK = sportDiscipline === 'all' || sportDiscipline === 'kite', includeP = sportDiscipline === 'all' || sportDiscipline === 'padel';
+        return {
+          workoutsCur: includeW ? (state.workouts || []).filter(x => inRange(x, win.startISO, win.endISO)) : [],
+          kiteCur: includeK ? (state.kiteSessions || []).filter(x => inRange(x, win.startISO, win.endISO)) : [],
+          padelCur: includeP ? (state.padelSessions || []).filter(x => inRange(x, win.startISO, win.endISO)) : [],
+          workoutsPrev: includeW && sportRange !== 'all' ? (state.workouts || []).filter(x => inRange(x, win.prevStartISO, win.prevEndISO)) : [],
+          kitePrev: includeK && sportRange !== 'all' ? (state.kiteSessions || []).filter(x => inRange(x, win.prevStartISO, win.prevEndISO)) : [],
+          padelPrev: includeP && sportRange !== 'all' ? (state.padelSessions || []).filter(x => inRange(x, win.prevStartISO, win.prevEndISO)) : []
+        };
+      }
+
+      function renderSport() {
+        document.querySelectorAll('[data-sport-range]').forEach(b => b.classList.toggle('active-pill', b.dataset.sportRange === sportRange));
+        document.querySelectorAll('[data-sport-discipline]').forEach(b => b.classList.toggle('active-pill', b.dataset.sportDiscipline === sportDiscipline));
+        const win = rangeWindow(sportRange);
+        const discLabels = { all: 'Training, Kite & Padel kombiniert', training: 'Nur Training', kite: 'Nur Kite', padel: 'Nur Padel' };
+        byId('sportRangeSubtitle').textContent = `${discLabels[sportDiscipline] || discLabels.all} · ${win.label}`;
+        const { workoutsCur, kiteCur, padelCur, workoutsPrev, kitePrev, padelPrev } = getFilteredSportData(win);
+        const sumMin = arr => arr.reduce((a, b) => a + Number(b.duration || 0), 0);
+        const wMin = sumMin(workoutsCur), kMin = sumMin(kiteCur), pMin = sumMin(padelCur), totalMin = wMin + kMin + pMin, sumMinMax = Math.max(1, totalMin);
+        const allCur = [
+          ...workoutsCur.map(x => ({ ...x, sport: x.type || 'Training', label: x.subcategory || x.type || 'Training', score: Number(x.intensity || 3) })),
+          ...kiteCur.map(x => ({ ...x, sport: 'Kite', label: x.spot || 'Kite', score: Number(x.rating || x.intensity || 3) })),
+          ...padelCur.map(x => ({ ...x, sport: 'Padel', label: x.court || 'Padel', score: Number(x.rating || 3) }))
+        ].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+        const totalSessions = allCur.length, avgDur = totalSessions ? Math.round(totalMin / totalSessions) : 0;
+        const avgScore = totalSessions ? (allCur.reduce((a, b) => a + b.score, 0) / totalSessions).toFixed(1) : '–';
+        const activeDays = new Set(allCur.map(s => s.date).filter(Boolean)).size, maxKg = workoutsCur.reduce((m, w) => Math.max(m, parseLoadKg(w.load)), 0);
+        const totalKcal = allCur.reduce((a, s) => a + estimateKcal(s.sport, s.duration, s.score), 0);
+        const loadScore = Math.round(allCur.reduce((a, s) => a + Number(s.duration || 0) * Number(s.intensity || s.rating || 3), 0) / 10);
+
+        byId('sportKpiTime').textContent = `${Math.floor(totalMin / 60)}h ${totalMin % 60}m`;
+        byId('sportKpiSessions').textContent = `${totalSessions} · ${avgDur}m`;
+        byId('sportKpiIntensity').textContent = totalSessions ? `${avgScore} / 5` : '–';
+        byId('sportKpiActiveDays').textContent = String(activeDays);
+        byId('sportKpiPrWeight').textContent = maxKg > 0 ? `${maxKg} kg` : '–';
+        byId('sportKpiLoadKcal').textContent = `${loadScore} · ~${totalKcal}`;
+        byId('sportSummaryChips').innerHTML = `${(sportDiscipline === 'all' || sportDiscipline === 'training') ? `<span class="chip" style="background:rgba(249,115,22,0.16);color:#fed7aa;">Training ${wMin}m</span>` : ''}${(sportDiscipline === 'all' || sportDiscipline === 'kite') ? `<span class="chip" style="background:rgba(45,212,191,0.16);color:#99f6e4;">Kite ${kMin}m</span>` : ''}${(sportDiscipline === 'all' || sportDiscipline === 'padel') ? `<span class="chip" style="background:rgba(52,211,153,0.16);color:#6ee7b7;">Padel ${pMin}m</span>` : ''}`;
+        byId('sportBalanceLabel').textContent = `${wMin}m / ${kMin}m / ${pMin}m`;
+        byId('sportBalanceBar').innerHTML = `<div style="width:${(wMin / sumMinMax) * 100}%;background:#f97316;"></div><div style="width:${(kMin / sumMinMax) * 100}%;background:#2dd4bf;"></div><div style="width:${(pMin / sumMinMax) * 100}%;background:#34d399;"></div>`;
+
+        const bucketCount = sportRange === '7d' ? 7 : sportRange === '30d' ? 10 : 12, buckets = [];
+        if (sportRange === '7d') {
+          for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; buckets.push({ label: iso.slice(5), from: iso, to: iso }); }
+        } else {
+          const datesSorted = allCur.map(s => s.date).filter(Boolean).sort();
+          const startMs = Date.parse(`${win.startISO || datesSorted[0] || todayISO()}T00:00:00`), endMs = Date.parse(`${todayISO()}T00:00:00`);
+          const spanDays = Math.max(bucketCount, Math.round((endMs - startMs) / 86400000) + 1), step = spanDays / bucketCount;
+          const fmt = dt => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+          for (let b = 0; b < bucketCount; b++) buckets.push({ label: fmt(new Date(startMs + Math.floor(b * step) * 86400000)).slice(5), from: fmt(new Date(startMs + Math.floor(b * step) * 86400000)), to: fmt(new Date(startMs + Math.min(spanDays - 1, Math.floor((b + 1) * step) - 1) * 86400000)) });
+        }
+        const bucketData = buckets.map(b => {
+          const wm = workoutsCur.filter(x => x.date >= b.from && x.date <= b.to).reduce((a, x) => a + Number(x.duration || 0), 0);
+          const km = kiteCur.filter(x => x.date >= b.from && x.date <= b.to).reduce((a, x) => a + Number(x.duration || 0), 0);
+          const pm = padelCur.filter(x => x.date >= b.from && x.date <= b.to).reduce((a, x) => a + Number(x.duration || 0), 0);
+          const items = allCur.filter(x => x.date >= b.from && x.date <= b.to);
+          return { ...b, wm, km, pm, total: wm + km + pm, count: items.length, avgS: items.length ? (items.reduce((a, x) => a + x.score, 0) / items.length).toFixed(1) : null };
+        });
+        const maxVol = Math.max(60, ...bucketData.map(d => d.total)), svg = byId('sportOverviewSvg');
+        const colW = Math.max(18, Math.min(72, Math.floor(580 / bucketData.length) - 8)), gap = (600 - colW * bucketData.length) / Math.max(1, bucketData.length);
+        svg.innerHTML = bucketData.map((d, idx) => {
+          const x = 24 + idx * (colW + gap), hW = (d.wm / maxVol) * 136, hK = (d.km / maxVol) * 136, hP = (d.pm / maxVol) * 136, yP = 166 - hP, yK = yP - hK, yW = yK - hW;
+          return `<g class="sport-vol-bar" data-vol-idx="${idx}" style="cursor:pointer;"><rect x="${x}" y="24" width="${colW}" height="148" rx="6" fill="rgba(255,255,255,0.02)" /><rect x="${x}" y="${yW}" width="${colW}" height="${hW}" rx="4" fill="#f97316" /><rect x="${x}" y="${yK}" width="${colW}" height="${hK}" rx="4" fill="#2dd4bf" /><rect x="${x}" y="${yP}" width="${colW}" height="${hP}" rx="4" fill="#34d399" /><text x="${x + colW / 2}" y="190" text-anchor="middle" fill="#a1a1aa" font-size="10">${esc(d.label)}</text></g>`;
+        }).join('');
+        const volTip = byId('sportVolumeTooltip');
+        svg.querySelectorAll('.sport-vol-bar').forEach(g => { const fn = () => { const d = bucketData[Number(g.dataset.volIdx)]; if (d) volTip.textContent = `${d.from === d.to ? d.from : `${d.from}–${d.to}`}: ${d.total} min (${d.count}x · T:${d.wm}m / K:${d.km}m / P:${d.pm}m${d.avgS ? ` · Ø ${d.avgS}` : ''})`; }; g.addEventListener('mouseenter', fn); g.addEventListener('click', fn); });
+
+        const intSvg = byId('sportIntensitySvg'), coords = bucketData.map((d, i) => ({ x: 36 + i * (576 / Math.max(1, bucketData.length - 1)), y: d.avgS !== null ? 142 - ((Number(d.avgS) - 1) / 4) * 104 : null, d })).filter(c => c.y !== null);
+        if (!coords.length) { intSvg.innerHTML = '<text x="320" y="92" text-anchor="middle" fill="#71717a" font-size="13">Keine Intensitäts-/Rating-Daten im Filter</text>'; byId('sportTrendTooltip').textContent = '–'; }
+        else {
+          intSvg.innerHTML = `<line x1="30" y1="142" x2="616" y2="142" stroke="rgba(255,255,255,0.12)" stroke-width="1" /><line x1="30" y1="38" x2="616" y2="38" stroke="rgba(255,255,255,0.06)" stroke-dasharray="4 4" stroke-width="1" /><polyline fill="none" stroke="#fbbf24" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${coords.map(c => `${c.x},${c.y}`).join(' ')}" />${coords.map(c => `<circle cx="${c.x}" cy="${c.y}" r="5.5" fill="#09090b" stroke="#fbbf24" stroke-width="2.5" style="cursor:pointer;" data-int-label="${esc(`${c.d.label}: Ø ${c.d.avgS} / 5 (${c.d.count}x)`)}" />`).join('')}`;
+          byId('sportTrendTooltip').textContent = `${coords[coords.length - 1].d.label}: Ø ${coords[coords.length - 1].d.avgS} / 5`;
+          intSvg.querySelectorAll('circle[data-int-label]').forEach(c => { const fn = () => { byId('sportTrendTooltip').textContent = c.getAttribute('data-int-label'); }; c.addEventListener('mouseenter', fn); c.addEventListener('click', fn); });
+        }
+
+        const dayNames = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'], dayTotals = [0, 0, 0, 0, 0, 0, 0], dayCounts = [0, 0, 0, 0, 0, 0, 0];
+        allCur.forEach(s => { const dt = new Date(`${s.date}T12:00:00`); if (!Number.isNaN(dt.getTime())) { const idx = (dt.getDay() + 6) % 7; dayTotals[idx] += Number(s.duration || 0); dayCounts[idx] += 1; } });
+        const maxDay = Math.max(1, ...dayTotals), peakIdx = dayTotals.indexOf(Math.max(...dayTotals));
+        byId('sportHeatmapPeak').textContent = totalMin ? `Peak: ${dayNames[peakIdx]} (${dayTotals[peakIdx]}m)` : 'Peak: –';
+        byId('sportWeekdayHeatmap').innerHTML = dayNames.map((name, i) => `<div class="heatmap-cell" style="background:rgba(56,189,248,${dayTotals[i] ? (0.14 + (dayTotals[i] / maxDay) * 0.55).toFixed(2) : '0.04'});border-color:${dayTotals[i] ? 'rgba(56,189,248,0.45)' : 'rgba(255,255,255,0.08)'};"><div style="font-size:10px;font-weight:800;">${name}</div><div style="font-size:13px;font-weight:900;color:#bae6fd;margin-top:2px;">${dayTotals[i]}m</div><div style="font-size:10px;color:var(--text-muted);">${dayCounts[i]}x</div></div>`).join('');
+
+        const prevTotal = sumMin(workoutsPrev) + sumMin(kitePrev) + sumMin(padelPrev);
+        const deltaPct = sportRange === 'all' ? null : (prevTotal > 0 ? Math.round(((totalMin - prevTotal) / prevTotal) * 100) : (totalMin > 0 ? 100 : 0));
+        byId('sportComparisonDelta').textContent = deltaPct === null ? 'Vergleichszeitraum n/a' : `vs. Vorzeitraum: ${deltaPct >= 0 ? '+' : ''}${deltaPct}% (${prevTotal}m)`;
+        const compRows = [
+          { key: 'training', name: 'Training', color: '#fed7aa', cur: workoutsCur, prev: workoutsPrev, scoreFn: x => Number(x.intensity || 3) },
+          { key: 'kite', name: 'Kite', color: '#99f6e4', cur: kiteCur, prev: kitePrev, scoreFn: x => Number(x.rating || x.intensity || 3) },
+          { key: 'padel', name: 'Padel', color: '#a7f3d0', cur: padelCur, prev: padelPrev, scoreFn: x => Number(x.rating || 3) }
+        ].filter(r => sportDiscipline === 'all' || r.key === sportDiscipline);
+        byId('sportComparisonBody').innerHTML = compRows.map(r => {
+          const mins = sumMin(r.cur), prevM = sumMin(r.prev), diff = sportRange === 'all' ? null : (prevM > 0 ? Math.round(((mins - prevM) / prevM) * 100) : (mins > 0 ? 100 : 0));
+          return `<tr><td style="font-weight:800;color:${r.color};">${esc(r.name)}</td><td>${r.cur.length}</td><td>${mins} min</td><td>${totalMin ? Math.round((mins / totalMin) * 100) : 0}%</td><td>${r.cur.length ? Math.round(mins / r.cur.length) : 0} min</td><td>${r.cur.length ? (r.cur.reduce((a, x) => a + r.scoreFn(x), 0) / r.cur.length).toFixed(1) : '–'}</td><td style="font-weight:800;color:${diff === null ? '#a1a1aa' : diff > 0 ? '#6ee7b7' : diff < 0 ? '#fda4af' : '#a1a1aa'};">${diff === null ? '–' : `${diff >= 0 ? '+' : ''}${diff}%`}</td></tr>`;
+        }).join('');
+
+        const subMap = new Map();
+        workoutsCur.forEach(w => { const k = w.subcategory || w.type || 'Training', c = subMap.get(k) || { count: 0, mins: 0 }; c.count++; c.mins += Number(w.duration || 0); subMap.set(k, c); });
+        byId('sportTrainingSubcatCount').textContent = `${subMap.size} Kategorien`;
+        byId('sportTrainingSubcats').innerHTML = Array.from(subMap.entries()).sort((a, b) => b[1].mins - a[1].mins).slice(0, 5).map(([k, v]) => `<div class="sub-box between tabular" style="padding:8px 11px;"><span style="font-size:12px;font-weight:800;color:#fed7aa;">${esc(k)}</span><span style="font-size:11px;color:var(--text-muted);">${v.mins} min · ${v.count}x</span></div>`).join('') || '<p style="margin:0;font-size:12px;color:var(--text-muted);">Keine Trainings im Filter.</p>';
+
+        const prPts = workoutsCur.map(w => ({ date: w.date || '', kg: parseLoadKg(w.load), label: w.subcategory || w.type || 'Kraft' })).filter(p => p.kg > 0).sort((a, b) => a.date.localeCompare(b.date)), prSvg = byId('sportPrSvg');
+        if (!prPts.length) { prSvg.innerHTML = '<text x="300" y="70" text-anchor="middle" fill="#71717a" font-size="12">Keine Gewichts-PRs im Filter</text>'; byId('sportPrLatest').textContent = '–'; }
+        else {
+          const maxPr = Math.max(...prPts.map(p => p.kg)), minPr = Math.min(...prPts.map(p => p.kg)), span = Math.max(1, maxPr - minPr);
+          const coordsPr = prPts.map((p, i) => ({ x: 36 + i * (528 / Math.max(1, prPts.length - 1)), y: 104 - ((p.kg - minPr) / span) * 74, p }));
+          prSvg.innerHTML = `<polyline fill="none" stroke="#f97316" stroke-width="2.5" points="${coordsPr.map(c => `${c.x},${c.y}`).join(' ')}" />${coordsPr.map(c => `<circle cx="${c.x}" cy="${c.y}" r="4.5" fill="#fed7aa" />`).join('')}`;
+          byId('sportPrLatest').textContent = `${coordsPr[coordsPr.length - 1].p.kg} kg (${coordsPr[coordsPr.length - 1].p.label})`;
+        }
+
+        const rankList = (items, limit = 4) => { const m = new Map(); items.forEach(x => { if (x) m.set(x, (m.get(x) || 0) + 1); }); return Array.from(m.entries()).sort((a, b) => b[1] - a[1]).slice(0, limit); };
+        const renderMiniList = (id, pairs, suffix = 'x') => { byId(id).innerHTML = pairs.length ? pairs.map(([k, v]) => `<div class="between tabular"><span>${esc(k)}</span><span style="color:var(--text-muted);">${v}${suffix}</span></div>`).join('') : '<span style="color:var(--text-muted);">Keine Daten</span>'; };
+        renderMiniList('sportKiteSpots', rankList(kiteCur.flatMap(k => (k.spotTags && k.spotTags.length ? k.spotTags : [k.spot]))));
+        renderMiniList('sportKiteWinds', rankList(kiteCur.flatMap(k => k.windTags || [])));
+        const gearMins = new Map(); kiteCur.forEach(k => (k.gearTags || []).forEach(g => gearMins.set(g, (gearMins.get(g) || 0) + Number(k.duration || 0))));
+        renderMiniList('sportKiteGear', Array.from(gearMins.entries()).sort((a, b) => b[1] - a[1]).slice(0, 4), 'm');
+        renderMiniList('sportPadelCourts', rankList(padelCur.flatMap(p => (p.courtTags && p.courtTags.length ? p.courtTags : [p.court]))));
+
+        const topSport = wMin >= kMin && wMin >= pMin ? 'Training' : kMin >= wMin && kMin >= pMin ? 'Kite' : 'Padel';
+        const balanceNote = totalMin === 0 ? 'Noch keine Daten im Filter.' : sportDiscipline !== 'all' ? `Fokus-Filter aktiv: ${discLabels[sportDiscipline]}.` : Math.max(wMin, kMin, pMin) / totalMin > 0.65 ? `Starke Konzentration auf ${topSport} (${Math.round((Math.max(wMin, kMin, pMin) / totalMin) * 100)}%).` : 'Ausgewogene Verteilung über die Disziplinen.';
+        const deloadNote = Number(avgScore) >= 4.2 || totalMin >= 540 ? 'Deload-Indikator: Hohe Intensität/Volumen – Erholung einplanen.' : 'Erholungs-Indikator: Im grünen Bereich.';
+        byId('sportReportText').textContent = [`Sport-Bericht (${win.label} · ${discLabels[sportDiscipline] || 'Alle'})`, `• Volumen: ${totalMin} min (${totalSessions} Sessions, Ø ${avgDur} min, ${activeDays} aktive Tage)`, `• Last & Energie: Last-Score ${loadScore} · ca. ${totalKcal} kcal · Max. Gewicht ${maxKg > 0 ? `${maxKg} kg` : '–'}`, `• Disziplinen: Training ${wMin}m (${workoutsCur.length}x) · Kite ${kMin}m (${kiteCur.length}x) · Padel ${pMin}m (${padelCur.length}x)`, `• Insight Balance: ${balanceNote}`, `• Insight Last: ${deloadNote}`].join('\n');
+
+        const recentFiltered = allCur.slice(0, 12);
+        byId('sportRecentCount').textContent = `${recentFiltered.length} Einträge`;
+        byId('sportRecentList').innerHTML = recentFiltered.map(s => `<div class="sub-box between" style="gap:10px;"><div style="min-width:0;"><div class="row" style="gap:6px;"><span class="chip" style="background:rgba(245,158,11,0.16);color:#fde68a;">${esc(s.sport)}</span><span style="font-size:12px;font-weight:800;">${esc(s.label)}</span>${s.load ? `<span class="tabular" style="font-size:11px;color:#fde68a;">${esc(formatWorkoutLoad(s.load))}</span>` : ''}<span class="tabular" style="font-size:11px;color:var(--text-muted);">${esc(s.date)} · ${s.duration} min</span></div></div><button type="button" data-dup-sport="${esc(s.sport)}:${esc(s.id)}" class="pill" style="padding:5px 10px;font-size:11px;font-weight:700;color:#fde68a;">Duplizieren</button></div>`).join('') || '<p style="margin:0;font-size:12px;color:var(--text-muted);">Noch keine Sessions im gewählten Filter.</p>';
+      }
+
+      function renderWorkouts() {
+        document.querySelectorAll('.wtype-btn').forEach(b => b.classList.toggle('active-pill', b.dataset.wtype === workoutType));
+        document.querySelectorAll('.wint-btn').forEach(b => b.classList.toggle('active-pill', Number(b.dataset.wint) === workoutIntensity));
+        document.querySelectorAll('[data-filter-workout]').forEach(b => b.classList.toggle('active-pill', b.dataset.filterWorkout === workoutFilter));
+        const workouts = state.workouts || [];
+        byId('workoutPrCount').textContent = String(workouts.length);
+        const subcats = normalizeTags(state.workoutSubcategories?.[workoutType], DEFAULT_WORKOUT_SUBCATEGORIES[workoutType]);
+        if (selectedWorkoutSubcat && !subcats.includes(selectedWorkoutSubcat)) selectedWorkoutSubcat = '';
+        byId('workoutSubcatTitle').textContent = `${workoutType}-Unterkategorien`;
+        byId('workoutSubcatEditToggle').textContent = workoutSubcatEditMode ? 'Fertig' : 'Kategorien bearbeiten';
+        byId('workoutSubcatEditorPanel').classList.toggle('hidden', !workoutSubcatEditMode);
+        byId('workoutSubcatButtons').innerHTML = subcats.map(sc => `<button type="button" data-wsubcat="${esc(sc)}" class="pill ${selectedWorkoutSubcat === sc ? 'active-pill' : ''}" style="padding:5px 10px;font-size:11px;font-weight:700;">${esc(sc)}</button>`).join('');
+        byId('workoutSubcatEditorList').innerHTML = subcats.map((sc, i) => `<div class="between" style="gap:5px;"><input data-edit-wsubcat-index="${i}" type="text" value="${esc(sc)}" class="input-field" style="flex:1;min-width:0;padding:5px 8px;" /><button data-move-wsubcat="${i}:-1" type="button" class="pill" style="padding:4px 7px;font-size:10px;">↑</button><button data-move-wsubcat="${i}:1" type="button" class="pill" style="padding:4px 7px;font-size:10px;">↓</button><button data-del-wsubcat="${i}" type="button" class="pill" style="padding:4px 7px;font-size:10px;color:#fda4af;">✕</button></div>`).join('');
+        const plans = state.workoutPlans || [];
+        byId('workoutPlanCount').textContent = `${plans.length} ${plans.length === 1 ? 'Plan' : 'Pläne'}`;
+        byId('workoutPlanList').innerHTML = plans.map(pl => `<div class="sub-box between" style="gap:8px;"><div style="min-width:0;"><div class="row" style="gap:6px;"><span class="chip" style="background:rgba(249,115,22,0.16);color:#fed7aa;">${esc(pl.type)}</span>${pl.subcategory ? `<span class="chip" style="background:rgba(255,255,255,0.08);color:#e4e4e7;">${esc(pl.subcategory)}</span>` : ''}<span style="font-size:12px;font-weight:800;">${esc(pl.title || pl.subcategory || pl.type)}</span></div><div class="tabular" style="font-size:11px;color:var(--text-muted);margin-top:3px;">${pl.duration} min · Int ${pl.intensity}/5${pl.load ? ` · ${esc(formatWorkoutLoad(pl.load))}` : ''}</div></div><div class="row" style="gap:5px;"><button type="button" data-apply-plan="${esc(pl.id)}" class="copper-btn" style="padding:5px 10px;font-size:11px;">Laden</button><button type="button" data-del-plan="${esc(pl.id)}" class="pill" style="padding:5px 8px;font-size:11px;color:#fda4af;">✕</button></div></div>`).join('') || '<p style="margin:0;font-size:12px;color:var(--text-muted);">Noch keine Trainingspläne gespeichert.</p>';
+        const cutoff = weekCutoffISO(), filtered = workouts.filter(w => workoutFilter === 'week' ? (w.date || '') >= cutoff : workoutFilter === 'load' ? Boolean(String(w.load || '').trim()) : true);
+        byId('workoutList').innerHTML = filtered.map(w => `<div class="glass-card between" style="padding:14px 16px;gap:10px;"><div style="min-width:0;"><div class="row" style="gap:6px;"><span class="chip" style="background:rgba(249,115,22,0.16);color:#fed7aa;">${esc(w.type)}</span>${w.subcategory ? `<span class="chip" style="background:rgba(255,255,255,0.08);color:#e4e4e7;">${esc(w.subcategory)}</span>` : ''}${w.load ? `<span class="tabular" style="font-size:12px;font-weight:800;color:#fed7aa;">${esc(formatWorkoutLoad(w.load))}</span>` : ''}<span class="tabular" style="font-size:11px;color:var(--text-muted);">${esc(w.date)} · ${w.duration} min · Int ${w.intensity}/5</span></div></div><div class="row" style="gap:5px;"><button type="button" data-dup-workout="${esc(w.id)}" class="pill" style="padding:5px 10px;font-size:11px;font-weight:700;color:#fde68a;">Duplizieren</button><button type="button" data-del-workout="${esc(w.id)}" class="pill" style="padding:5px 8px;font-size:11px;color:#fda4af;">✕</button></div></div>`).join('') || '<p style="margin:0 4px;font-size:12px;color:var(--text-muted);">Keine Trainings für diesen Filter.</p>';
+      }
+
+      function renderTagEditor(list, selectedRef, isSingle, buttonsId, editorId, inputAttr, prefix) {
+        byId(buttonsId).innerHTML = list.map(tag => `<button type="button" ${inputAttr}="${esc(tag)}" class="pill ${(isSingle ? selectedRef === tag : selectedRef.has(tag)) ? 'active-pill' : ''}" style="padding:5px 10px;font-size:11px;font-weight:700;">${esc(tag)}</button>`).join('');
+        byId(editorId).innerHTML = list.map((tag, i) => `<div class="between" style="gap:5px;"><input data-edit-${prefix}-index="${i}" type="text" value="${esc(tag)}" class="input-field" style="flex:1;min-width:0;padding:5px 8px;" /><button data-move-${prefix}="${i}:-1" type="button" class="pill" style="padding:4px 7px;font-size:10px;">↑</button><button data-move-${prefix}="${i}:1" type="button" class="pill" style="padding:4px 7px;font-size:10px;">↓</button><button data-del-${prefix}="${i}" type="button" class="pill" style="padding:4px 7px;font-size:10px;color:#fda4af;">✕</button></div>`).join('');
+      }
+
+      function renderGearRuntime(sessions) {
+        const stats = new Map();
+        sessions.forEach(s => { const dur = Number(s.duration || 0); (s.gearTags || []).forEach(g => { const cur = stats.get(g) || { minutes: 0, count: 0 }; cur.minutes += dur; cur.count++; stats.set(g, cur); }); });
+        const sorted = Array.from(stats.entries()).sort((a, b) => b[1].minutes - a[1].minutes);
+        byId('kiteTopGear').textContent = sorted.length ? `${sorted[0][0]} (${sorted[0][1].minutes}m)` : '–';
+        byId('gearRuntimeList').innerHTML = sorted.map(([gear, info]) => `<div class="sub-box between tabular"><span style="font-size:12px;font-weight:800;color:#99f6e4;">${esc(gear)}</span><span style="font-size:11px;color:var(--text-muted);">${Math.floor(info.minutes / 60)}h ${info.minutes % 60}m · ${info.count}x</span></div>`).join('') || '<p style="margin:0;font-size:12px;color:var(--text-muted);">Noch keine Gear-Laufzeiten erfasst.</p>';
+      }
+
+      function renderKiteStats(allSessions) {
+        document.querySelectorAll('[data-kite-range]').forEach(b => b.classList.toggle('active-pill', b.dataset.kiteRange === kiteStatRange));
+        const win = rangeWindow(kiteStatRange), sessions = allSessions.filter(s => { const dt = String(s.date || ''); return dt && (!win.startISO || dt >= win.startISO) && (!win.endISO || dt <= win.endISO); });
+        const totalMin = sessions.reduce((a, b) => a + Number(b.duration || 0), 0), count = sessions.length, avgDur = count ? Math.round(totalMin / count) : 0;
+        const avgRating = count ? (sessions.reduce((a, b) => a + Number(b.rating || 0), 0) / count).toFixed(1) : '–';
+        const avgInt = count ? (sessions.reduce((a, b) => a + Number(b.intensity || 0), 0) / count).toFixed(1) : '–';
+        const countMap = arr => { const m = new Map(); arr.forEach(x => { if (x) m.set(x, (m.get(x) || 0) + 1); }); return m; };
+        const topOf = map => { let best = '', bestC = 0; map.forEach((c, k) => { if (c > bestC) { best = k; bestC = c; } }); return best; };
+        const spotMap = countMap(sessions.flatMap(s => Array.isArray(s.spotTags) && s.spotTags.length ? s.spotTags : [s.spot]).filter(Boolean));
+        const windMap = countMap(sessions.flatMap(s => Array.isArray(s.windTags) ? s.windTags : []));
+        const weatherMap = countMap(sessions.flatMap(s => Array.isArray(s.weatherTags) ? s.weatherTags : []));
+        const condMap = countMap(sessions.flatMap(s => Array.isArray(s.tags) ? s.tags : []));
+        const gearMap = countMap(sessions.flatMap(s => Array.isArray(s.gearTags) ? s.gearTags : []));
+        byId('kiteStatTotalTime').textContent = `${Math.floor(totalMin / 60)}h ${totalMin % 60}m`; byId('kiteStatAvgDur').textContent = `${count} · ${avgDur}m`;
+        byId('kiteStatAvgRating').textContent = count ? `${avgRating} ★ / ${avgInt}` : '–'; byId('kiteStatTopCombo').textContent = `${topOf(spotMap) || '–'} · ${topOf(windMap) || '–'}`;
+        const fmtCounts = map => Array.from(map.entries()).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => `${k} (${v})`).join(', ');
+        byId('kiteStatBreakdown').textContent = count ? `Wetter: ${fmtCounts(weatherMap) || '–'} · Bedingungen: ${fmtCounts(condMap) || '–'}` : 'Keine Kite-Sessions im Zeitraum.';
+        renderDistBars('kiteWindDist', Array.from(windMap.entries()).sort((a, b) => b[1] - a[1]).slice(0, 4), '#fbbf24');
+        renderDistBars('kiteSpotDist', Array.from(spotMap.entries()).sort((a, b) => b[1] - a[1]).slice(0, 4), '#2dd4bf');
+        renderDistBars('kiteGearDist', Array.from(gearMap.entries()).sort((a, b) => b[1] - a[1]).slice(0, 4), '#a78bfa');
+        const svg = byId('kiteStatsSvg'), recent = [...sessions].slice(0, 10).reverse();
+        if (!recent.length) { svg.innerHTML = '<text x="320" y="96" text-anchor="middle" fill="#71717a" font-size="13">Keine Kite-Sessions im Zeitraum</text>'; byId('kiteChartTooltip').textContent = '–'; return; }
+        const maxD = Math.max(30, ...recent.map(s => Number(s.duration || 0))), colW = 560 / recent.length;
+        const pts = recent.map((s, i) => ({ x: 40 + i * colW + Math.max(18, colW - 14) / 2, y: 136 - ((clamp(s.rating, 1, 5, 3) - 1) / 4) * 96, s }));
+        svg.innerHTML = `${recent.map((s, i) => { const x = 40 + i * colW, bw = Math.max(18, colW - 14), bh = (Number(s.duration || 0) / maxD) * 104, y = 138 - bh; return `<g class="kite-bar-pt" data-kidx="${i}" style="cursor:pointer;"><rect x="${x + 4}" y="${y}" width="${bw}" height="${bh}" rx="6" fill="rgba(45,212,191,0.78)" /><text x="${x + 4 + bw / 2}" y="158" text-anchor="middle" fill="#a1a1aa" font-size="10">${esc((s.date || '').slice(5))}</text></g>`; }).join('')}<polyline fill="none" stroke="#fde68a" stroke-width="2.5" points="${pts.map(p => `${p.x},${p.y}`).join(' ')}" />${pts.map(p => `<circle cx="${p.x}" cy="${p.y}" r="4.5" fill="#09090b" stroke="#fde68a" stroke-width="2" />`).join('')}`;
+        const tip = byId('kiteChartTooltip'); tip.textContent = `${recent[recent.length - 1].date}: ${recent[recent.length - 1].duration}m · ${recent[recent.length - 1].rating || 4}★`;
+        svg.querySelectorAll('.kite-bar-pt').forEach(g => { const fn = () => { const s = recent[Number(g.dataset.kidx)]; if (s) tip.textContent = `${s.date} · ${s.spot || 'Spot'}: ${s.duration}m · ${s.rating || 4}★`; }; g.addEventListener('mouseenter', fn); g.addEventListener('click', fn); });
+      }
+
+      function renderKite() {
+        document.querySelectorAll('.kite-int-btn').forEach(b => b.classList.toggle('active-pill', Number(b.dataset.kiteIntensity) === kiteIntensity));
+        document.querySelectorAll('.kite-rating-btn').forEach(b => b.classList.toggle('active-pill', Number(b.dataset.kiteRating) === kiteRating));
+        document.querySelectorAll('[data-filter-kite]').forEach(b => b.classList.toggle('active-pill', b.dataset.filterKite === kiteFilter));
+        const curDur = clamp(byId('kiteDurationInput')?.value, 5, 720, 90);
+        document.querySelectorAll('.kite-dur-btn').forEach(b => b.classList.toggle('active-pill', Number(b.dataset.kiteDur) === curDur));
+        const spots = normalizeTags(state.kiteSpotTags, DEFAULT_KITE_SPOT_TAGS); if (selectedKiteSpotTag && !spots.includes(selectedKiteSpotTag)) selectedKiteSpotTag = '';
+        renderTagEditor(spots, selectedKiteSpotTag, true, 'kiteSpotButtons', 'kiteSpotEditorList', 'data-kite-spot', 'kspot');
+        byId('kiteSpotManageToggleBtn').textContent = kiteSpotEditMode ? 'Fertig' : 'Spots bearbeiten'; byId('kiteSpotEditorPanel').classList.toggle('hidden', !kiteSpotEditMode);
+        renderTagEditor(normalizeTags(state.kiteWindTags, DEFAULT_KITE_WIND_TAGS), selectedKiteWindTags, false, 'kiteWindButtons', 'kiteWindEditorList', 'data-kite-wind', 'kwind');
+        byId('kiteWindManageToggleBtn').textContent = kiteWindEditMode ? 'Fertig' : 'Wind bearbeiten'; byId('kiteWindEditorPanel').classList.toggle('hidden', !kiteWindEditMode);
+        renderTagEditor(normalizeTags(state.kiteTags, DEFAULT_KITE_TAGS), selectedKiteTags, false, 'kiteTagButtons', 'kiteTagsEditorList', 'data-kite-tag', 'ktag');
+        byId('kiteTagsManageToggleBtn').textContent = kiteTagsEditMode ? 'Fertig' : 'Tags bearbeiten'; byId('kiteTagsEditorPanel').classList.toggle('hidden', !kiteTagsEditMode);
+        renderTagEditor(normalizeTags(state.kiteWeatherTags, DEFAULT_KITE_WEATHER_TAGS), selectedKiteWeatherTags, false, 'kiteWeatherButtons', 'kiteWeatherEditorList', 'data-kite-weather', 'kweather');
+        byId('kiteWeatherManageToggleBtn').textContent = kiteWeatherEditMode ? 'Fertig' : 'Wetter bearbeiten'; byId('kiteWeatherEditorPanel').classList.toggle('hidden', !kiteWeatherEditMode);
+        renderTagEditor(normalizeTags(state.kiteGearTags, DEFAULT_KITE_GEAR_TAGS), selectedKiteGearTags, false, 'kiteGearButtons', 'kiteGearEditorList', 'data-kite-gear', 'kgear');
+        byId('kiteGearManageToggleBtn').textContent = kiteGearEditMode ? 'Fertig' : 'Gear bearbeiten'; byId('kiteGearEditorPanel').classList.toggle('hidden', !kiteGearEditMode);
+        const sessions = state.kiteSessions || [];
+        renderGearRuntime(sessions);
+        const cutoff = weekCutoffISO(), filtered = sessions.filter(k => kiteFilter === 'week' ? (k.date || '') >= cutoff : kiteFilter === 'notes' ? Boolean(String(k.notes || '').trim()) : true);
+        byId('kiteList').innerHTML = filtered.map(k => `<div class="glass-card" style="padding:14px 16px;display:flex;flex-direction:column;gap:8px;"><div class="between" style="align-items:flex-start;"><div style="min-width:0;"><div class="row" style="gap:6px;"><span style="font-size:13px;font-weight:900;">${esc(k.spot || 'Spot')}</span><span class="tabular" style="font-size:11px;color:var(--text-muted);">${esc(k.date)} · ${k.duration} min · Int ${k.intensity}/5 · ${k.rating || 4} ★</span></div><div class="row" style="gap:5px;margin-top:6px;">${(k.windTags || []).map(w => `<span class="chip" style="background:rgba(245,158,11,0.16);border-color:rgba(251,191,36,0.35);color:#fde68a;">${esc(w)}</span>`).join('')}${(k.tags || []).map(t => `<span class="chip" style="background:rgba(56,189,248,0.15);color:#7dd3fc;">${esc(t)}</span>`).join('')}${(k.weatherTags || []).map(w => `<span class="chip" style="background:rgba(253,230,138,0.12);color:#fef3c7;">${esc(w)}</span>`).join('')}${(k.gearTags || []).map(g => `<span class="chip" style="background:rgba(45,212,191,0.16);border-color:rgba(45,212,191,0.35);color:#99f6e4;">${esc(g)}</span>`).join('')}</div>${k.notes ? `<p style="margin:6px 0 0;font-size:12px;color:#d4d4d8;">${esc(k.notes)}</p>` : ''}</div><div class="row" style="gap:5px;"><button type="button" data-dup-kite="${esc(k.id)}" class="pill" style="padding:5px 10px;font-size:11px;font-weight:700;color:#fde68a;">Duplizieren</button><button type="button" data-del-kite="${esc(k.id)}" class="pill" style="padding:5px 8px;font-size:11px;color:#fda4af;">✕</button></div></div></div>`).join('') || '<p style="margin:0 4px;font-size:12px;color:var(--text-muted);">Keine Kite-Sessions für diesen Filter.</p>';
+        renderKiteStats(sessions);
+      }
+
+      function renderPadelStats(allSessions) {
+        document.querySelectorAll('[data-padel-range]').forEach(b => b.classList.toggle('active-pill', b.dataset.padelRange === padelStatRange));
+        const win = rangeWindow(padelStatRange), sessions = allSessions.filter(s => { const dt = String(s.date || ''); return dt && (!win.startISO || dt >= win.startISO) && (!win.endISO || dt <= win.endISO); });
+        const totalMin = sessions.reduce((a, b) => a + Number(b.duration || 0), 0), count = sessions.length, avgDur = count ? Math.round(totalMin / count) : 0;
+        const avgRating = count ? (sessions.reduce((a, b) => a + Number(b.rating || 0), 0) / count).toFixed(1) : '–';
+        const courtMap = new Map(); sessions.forEach(p => (Array.isArray(p.courtTags) && p.courtTags.length ? p.courtTags : [p.court]).filter(Boolean).forEach(c => courtMap.set(c, (courtMap.get(c) || 0) + 1)));
+        const sortedCourts = Array.from(courtMap.entries()).sort((a, b) => b[1] - a[1]);
+        byId('padelStatTotalTime').textContent = `${Math.floor(totalMin / 60)}h ${totalMin % 60}m`; byId('padelStatAvgDur').textContent = `${count} · ${avgDur}m`;
+        byId('padelStatAvgRating').textContent = count ? `${avgRating} ★` : '–'; byId('padelStatTopCourt').textContent = sortedCourts.length ? `${sortedCourts[0][0]} (${sortedCourts[0][1]}x)` : '–';
+        renderDistBars('padelCourtDist', sortedCourts.slice(0, 4), '#34d399');
+        renderDistBars('padelRatingDist', [5, 4, 3, 2, 1].map(r => [`${r} ★`, sessions.filter(s => Number(s.rating || 0) === r).length]), '#fbbf24');
+        const svg = byId('padelStatsSvg'), recent = [...sessions].slice(0, 8).reverse();
+        if (!recent.length) { svg.innerHTML = '<text x="300" y="90" text-anchor="middle" fill="#71717a" font-size="12">Keine Padel-Matches im Zeitraum</text>'; byId('padelChartTooltip').textContent = '–'; return; }
+        const maxD = Math.max(30, ...recent.map(s => Number(s.duration || 0))), colW = 520 / recent.length;
+        const pts = recent.map((s, i) => ({ x: 40 + i * colW + Math.max(18, colW - 14) / 2, y: 128 - ((clamp(s.rating, 1, 5, 3) - 1) / 4) * 90, s }));
+        svg.innerHTML = `${recent.map((s, i) => { const x = 40 + i * colW, bw = Math.max(18, colW - 14), bh = (Number(s.duration || 0) / maxD) * 98, y = 132 - bh; return `<g class="padel-bar-pt" data-pidx="${i}" style="cursor:pointer;"><rect x="${x + 4}" y="${y}" width="${bw}" height="${bh}" rx="6" fill="rgba(52,211,153,0.75)" /><text x="${x + 4 + bw / 2}" y="152" text-anchor="middle" fill="#a1a1aa" font-size="10">${esc((s.date || '').slice(5))}</text></g>`; }).join('')}<polyline fill="none" stroke="#fde68a" stroke-width="2.5" points="${pts.map(p => `${p.x},${p.y}`).join(' ')}" />${pts.map(p => `<circle cx="${p.x}" cy="${p.y}" r="4.5" fill="#09090b" stroke="#fde68a" stroke-width="2" />`).join('')}`;
+        const tip = byId('padelChartTooltip'); tip.textContent = `${recent[recent.length - 1].date}: ${recent[recent.length - 1].duration}m · ${recent[recent.length - 1].rating || 4}★`;
+        svg.querySelectorAll('.padel-bar-pt').forEach(g => { const fn = () => { const s = recent[Number(g.dataset.pidx)]; if (s) tip.textContent = `${s.date} · ${s.court || 'Padel'}: ${s.duration}m · ${s.rating || 4}★`; }; g.addEventListener('mouseenter', fn); g.addEventListener('click', fn); });
+      }
+
+      function renderPadel() {
+        document.querySelectorAll('.padel-rating-btn').forEach(b => b.classList.toggle('active-pill', Number(b.dataset.padelRating) === padelRating));
+        document.querySelectorAll('[data-filter-padel]').forEach(b => b.classList.toggle('active-pill', b.dataset.filterPadel === padelFilter));
+        renderTagEditor(normalizeTags(state.padelCourtTags, DEFAULT_PADEL_COURT_TAGS), selectedPadelCourtTags, false, 'padelCourtTagButtons', 'padelCourtEditorList', 'data-padel-court', 'pcourt');
+        byId('padelCourtManageToggleBtn').textContent = padelCourtEditMode ? 'Fertig' : 'Court-Tags bearbeiten'; byId('padelCourtEditorPanel').classList.toggle('hidden', !padelCourtEditMode);
+        const sessions = state.padelSessions || [];
+        byId('padelPrRating').textContent = sessions.reduce((m, p) => Math.max(m, Number(p.rating || 0)), 0) > 0 ? `${sessions.reduce((m, p) => Math.max(m, Number(p.rating || 0)), 0)} ★` : '–';
+        byId('padelPrDuration').textContent = sessions.reduce((m, p) => Math.max(m, Number(p.duration || 0)), 0) > 0 ? `${sessions.reduce((m, p) => Math.max(m, Number(p.duration || 0)), 0)} min` : '–';
+        byId('padelPrCount').textContent = String(sessions.length);
+        const cutoff = weekCutoffISO(), filtered = sessions.filter(p => padelFilter === 'week' ? (p.date || '') >= cutoff : padelFilter === 'notes' ? Boolean(String(p.notes || '').trim()) : true);
+        byId('padelList').innerHTML = filtered.map(p => `<div class="glass-card between" style="padding:14px 16px;gap:10px;"><div style="min-width:0;"><div class="row" style="gap:6px;"><span style="font-size:13px;font-weight:900;">${esc(p.court || 'Padel')}</span><span class="tabular" style="font-size:11px;color:var(--text-muted);">${esc(p.date)} · ${p.duration} min · ${p.rating || 4} ★</span></div>${(p.courtTags || []).length ? `<div class="row" style="gap:5px;margin-top:6px;">${p.courtTags.map(t => `<span class="chip" style="background:rgba(52,211,153,0.16);border-color:rgba(110,231,183,0.35);color:#a7f3d0;">${esc(t)}</span>`).join('')}</div>` : ''}${p.notes ? `<p style="margin:6px 0 0;font-size:12px;color:#d4d4d8;">${esc(p.notes)}</p>` : ''}</div><div class="row" style="gap:5px;"><button type="button" data-dup-padel="${esc(p.id)}" class="pill" style="padding:5px 10px;font-size:11px;font-weight:700;color:#fde68a;">Duplizieren</button><button type="button" data-del-padel="${esc(p.id)}" class="pill" style="padding:5px 8px;font-size:11px;color:#fda4af;">✕</button></div></div>`).join('') || '<p style="margin:0 4px;font-size:12px;color:var(--text-muted);">Keine Padel-Sessions für diesen Filter.</p>';
+        renderPadelStats(sessions);
+      }
+
+      function buildWeeklySummaryText() {
+        const cutoff = weekCutoffISO(), recent = getAllSessions().filter(s => (s.date || '') >= cutoff), activeDays = new Set(recent.map(s => s.date)).size, totalMin = recent.reduce((a, b) => a + Number(b.duration || 0), 0);
+        const spotCounts = new Map(); (state.kiteSessions || []).filter(s => (s.date || '') >= cutoff).forEach(s => { const sp = (s.spotTags && s.spotTags[0]) || s.spot; if (sp) spotCounts.set(sp, (spotCounts.get(sp) || 0) + 1); });
+        let topSpot = '–', best = 0; spotCounts.forEach((c, k) => { if (c > best) { best = c; topSpot = k; } });
+        return [`Life Dashboard v2.4 – Wochen-Rückblick (${cutoff} bis ${todayISO()})`, `• Aktive Tage: ${activeDays} / 7`, `• Gesamtvolumen: ${totalMin} min (${(totalMin / 60).toFixed(1)} h)`, `• Top-Kite-Spot: ${topSpot}`, `• Fokus-Sessions heute: ${state.focus.sessionsToday || 0}`].join('\n');
+      }
+
+      function renderFocus() {
+        byId('timerDisplay').textContent = `${String(Math.floor(state.focus.secondsLeft / 60)).padStart(2, '0')}:${String(state.focus.secondsLeft % 60).padStart(2, '0')}`;
+        byId('focusSessionsCount').textContent = `${state.focus.sessionsToday || 0} Sessions`;
+        document.querySelectorAll('.timer-preset-btn').forEach(b => b.classList.toggle('active-pill', Number(b.dataset.timerPreset) === Number(state.focus.presetMinutes || 25)));
+        byId('milestoneList').innerHTML = (state.milestones || []).map(ms => `<button type="button" data-toggle-ms="${esc(ms.id)}" class="pill between" style="width:100%;padding:9px 12px;font-size:12px;${ms.done ? 'background:rgba(167,139,250,0.16);border-color:rgba(167,139,250,0.4);color:#ddd6fe;text-decoration:line-through;' : ''}"><span>${esc(ms.title)}</span><span>${ms.done ? '✓' : '○'}</span></button>`).join('');
+        byId('weeklySummaryText').textContent = buildWeeklySummaryText();
+      }
+
+      function renderActiveTab() {
+        renderHeader();
+        if (state.activeTab === 'heute') renderToday();
+        else if (state.activeTab === 'sport') renderSport();
+        else if (state.activeTab === 'training') renderWorkouts();
+        else if (state.activeTab === 'kite') renderKite();
+        else if (state.activeTab === 'padel') renderPadel();
+        else if (state.activeTab === 'fokus') renderFocus();
+      }
+
+      // Event bindings
+      byId('dismissErrorBtn')?.addEventListener('click', () => byId('runtimeErrorBanner')?.classList.add('hidden'));
+      byId('tabNav')?.addEventListener('click', e => { const btn = e.target.closest?.('.tab-btn[data-tab]'); if (btn) switchTab(btn.dataset.tab); });
+
+      byId('tab-heute')?.addEventListener('click', e => {
+        const wBtn = e.target.closest?.('[data-water-delta]');
+        if (wBtn) { ensureTodayState(true); const prev = state.hydration.amount; state.hydration.amount = clamp(prev + Number(wBtn.dataset.waterDelta), 0, 12000, prev); const actual = state.hydration.amount - prev; if (actual !== 0) state.hydration.history.unshift(actual); syncTodayToHistory(); saveState(); renderToday(); toast(`${actual >= 0 ? '+' : ''}${actual} ml`); return; }
+        const pBtn = e.target.closest?.('[data-add-protein]');
+        if (pBtn) { ensureTodayState(true); const pr = state.protein.presets.find(x => x.id === pBtn.dataset.addProtein); if (pr) { state.protein.logs.unshift({ id: `pl_${Date.now()}`, label: pr.name, grams: pr.grams, time: nowTimeLabel() }); syncTodayToHistory(); saveState(); renderToday(); toast(`+${pr.grams} g Eiweiß`); } return; }
+        const sBtn = e.target.closest?.('[data-toggle-supp]');
+        if (sBtn) { ensureTodayState(true); const id = sBtn.dataset.toggleSupp, set = new Set(state.supplementChecks.doneIds || []), wasChecked = set.has(id); if (wasChecked) set.delete(id); else set.add(id); state.supplementChecks.doneIds = Array.from(set); state.supplementChecks.undoStack = state.supplementChecks.undoStack || []; state.supplementChecks.undoStack.unshift({ id, wasChecked }); saveState(); renderToday(); return; }
+        const mp = e.target.closest?.('[data-move-preset]'); if (mp) { const [i, d] = mp.dataset.movePreset.split(':').map(Number); moveItem(state.protein.presets, i, d); saveState(); renderToday(); return; }
+        const dp = e.target.closest?.('[data-del-preset]'); if (dp) { state.protein.presets.splice(Number(dp.dataset.delPreset), 1); if (!state.protein.presets.length) state.protein.presets = DEFAULT_PROTEIN_PRESETS.map(x => ({ ...x })); saveState(); renderToday(); return; }
+        const ms = e.target.closest?.('[data-move-supp]'); if (ms) { const [i, d] = ms.dataset.moveSupp.split(':').map(Number); moveItem(state.supplements, i, d); saveState(); renderToday(); return; }
+        const ds = e.target.closest?.('[data-del-supp]'); if (ds) { state.supplements.splice(Number(ds.dataset.delSupp), 1); if (!state.supplements.length) state.supplements = DEFAULT_SUPPLEMENTS.map(x => ({ ...x })); saveState(); renderToday(); return; }
+        const slSt = e.target.closest?.('[data-sleep-status]'); if (slSt) { sleepDraftStatus = sleepDraftStatus === slSt.dataset.sleepStatus ? '' : slSt.dataset.sleepStatus; renderToday(); return; }
+        const slRt = e.target.closest?.('[data-sleep-rating]'); if (slRt) { sleepDraftRating = clamp(slRt.dataset.sleepRating, 1, 5, 4); renderToday(); return; }
+        const hrBtn = e.target.closest?.('[data-history-range]'); if (hrBtn) { dailyHistoryRange = hrBtn.dataset.historyRange; renderDailyHistory(); return; }
+        const delHist = e.target.closest?.('[data-del-history]'); if (delHist) { const dk = delHist.dataset.delHistory; if (dk && dk !== todayISO() && state.dailyHistory?.[dk]) { delete state.dailyHistory[dk]; saveState(); renderDailyHistory(); toast(`Eintrag ${dk} gelöscht`); } }
+      });
+
+      byId('saveSleepBtn')?.addEventListener('click', () => {
+        ensureTodayState(true);
+        const rawHours = byId('sleepHoursInput')?.value;
+        state.sleep = { date: todayISO(), status: sleepDraftStatus || 'Durchgeschlafen', hours: rawHours === '' || rawHours === undefined ? '' : clamp(rawHours, 0, 24, ''), rating: clamp(sleepDraftRating, 1, 5, 4), note: (byId('sleepNoteInput')?.value || '').trim() };
+        sleepDraftStatus = state.sleep.status; syncTodayToHistory(); saveState(); renderToday();
+        if (byId('sleepSaveStatus')) { byId('sleepSaveStatus').textContent = 'Gespeichert ✓'; setTimeout(() => { if (byId('sleepSaveStatus')) byId('sleepSaveStatus').textContent = ''; }, 2500); }
+        toast('Schlafqualität gespeichert');
+      });
+
+      byId('hydrationGoalMinus')?.addEventListener('click', () => { state.hydration.goal = clamp(state.hydration.goal - 250, 500, 6000, 2500); syncTodayToHistory(); saveState(); renderToday(); });
+      byId('hydrationGoalPlus')?.addEventListener('click', () => { state.hydration.goal = clamp(state.hydration.goal + 250, 500, 6000, 2500); syncTodayToHistory(); saveState(); renderToday(); });
+      byId('waterUndoBtn')?.addEventListener('click', () => { const last = state.hydration.history.shift(); if (typeof last === 'number') { state.hydration.amount = clamp(state.hydration.amount - last, 0, 12000, 0); syncTodayToHistory(); saveState(); renderToday(); toast('Hydration Undo'); } });
+      byId('proteinEditToggle')?.addEventListener('click', () => { proteinEditMode = !proteinEditMode; renderToday(); });
+      byId('proteinUndoBtn')?.addEventListener('click', () => { state.protein.logs.shift(); syncTodayToHistory(); saveState(); renderToday(); toast('Eiweiß Undo'); });
+      byId('proteinGoalInput')?.addEventListener('change', e => { state.protein.goal = clamp(e.target.value, 50, 400, 150); syncTodayToHistory(); saveState(); renderToday(); });
+      byId('proteinResetPresetsBtn')?.addEventListener('click', () => { state.protein.presets = DEFAULT_PROTEIN_PRESETS.map(x => ({ ...x })); saveState(); renderToday(); toast('Presets zurückgesetzt'); });
+      byId('addPresetBtn')?.addEventListener('click', () => { const name = byId('newPresetName')?.value.trim(), grams = clamp(byId('newPresetGrams')?.value, 1, 200, 25); if (!name) return; state.protein.presets.push({ id: `p_${Date.now()}`, name, grams }); byId('newPresetName').value = ''; byId('newPresetGrams').value = ''; saveState(); renderToday(); });
+      byId('proteinCustomAddBtn')?.addEventListener('click', () => { ensureTodayState(true); const grams = clamp(byId('proteinCustomInput')?.value, 1, 300, 0); if (!grams) return; state.protein.logs.unshift({ id: `pl_${Date.now()}`, label: 'Manuell', grams, time: nowTimeLabel() }); byId('proteinCustomInput').value = ''; syncTodayToHistory(); saveState(); renderToday(); toast(`+${grams} g Eiweiß`); });
+      byId('suppEditToggle')?.addEventListener('click', () => { suppEditMode = !suppEditMode; renderToday(); });
+      byId('suppUndoBtn')?.addEventListener('click', () => { const last = (state.supplementChecks.undoStack || []).shift(); if (!last) return; const set = new Set(state.supplementChecks.doneIds || []); if (last.wasChecked) set.add(last.id); else set.delete(last.id); state.supplementChecks.doneIds = Array.from(set); saveState(); renderToday(); toast('Supplements Undo'); });
+      byId('suppResetBtn')?.addEventListener('click', () => { state.supplementChecks.doneIds = []; state.supplementChecks.undoStack = []; saveState(); renderToday(); toast('Tages-Check reset'); });
+      byId('suppResetListBtn')?.addEventListener('click', () => { state.supplements = DEFAULT_SUPPLEMENTS.map(x => ({ ...x })); saveState(); renderToday(); toast('Supplements-Liste reset'); });
+      byId('addSuppBtn')?.addEventListener('click', () => { const name = byId('newSuppName')?.value.trim(), dose = byId('newSuppDose')?.value.trim() || ''; if (!name) return; state.supplements.push({ id: `s_${Date.now()}`, name, dose }); byId('newSuppName').value = ''; byId('newSuppDose').value = ''; saveState(); renderToday(); });
+
+      byId('sportRangeChips')?.addEventListener('click', e => { const b = e.target.closest?.('[data-sport-range]'); if (b) { sportRange = b.dataset.sportRange; renderSport(); } });
+      byId('sportDisciplineChips')?.addEventListener('click', e => { const b = e.target.closest?.('[data-sport-discipline]'); if (b) { sportDiscipline = b.dataset.sportDiscipline; renderSport(); } });
+
+      function copyPlainText(text, msg) { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (_) {} document.body.removeChild(ta); toast(msg); }
+      function downloadTextFile(filename, content, mime) { try { const blob = new Blob([content], { type: mime }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = filename; a.click(); URL.revokeObjectURL(url); } catch (_) {} }
+      byId('copySportReportBtn')?.addEventListener('click', () => copyPlainText(byId('sportReportText')?.textContent || '', 'Kompakter Sport-Bericht kopiert'));
+      byId('exportSportTxtBtn')?.addEventListener('click', () => { downloadTextFile(`sport-bericht-${sportRange}-${sportDiscipline}-${todayISO()}.txt`, byId('sportReportText')?.textContent || '', 'text/plain;charset=utf-8'); toast('TXT-Bericht exportiert'); });
+      byId('exportSportCsvBtn')?.addEventListener('click', () => {
+        const win = rangeWindow(sportRange), { workoutsCur, kiteCur, padelCur } = getFilteredSportData(win);
+        const rows = [...workoutsCur.map(x => ({ ...x, sport: x.type || 'Training', label: x.subcategory || x.type || 'Training' })), ...kiteCur.map(x => ({ ...x, sport: 'Kite', label: x.spot || 'Kite', intensity: x.rating || x.intensity || 3 })), ...padelCur.map(x => ({ ...x, sport: 'Padel', label: x.court || 'Padel', intensity: x.rating || 3 }))].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+        const csvCell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const lines = [['Datum', 'Disziplin', 'Label', 'Dauer_min', 'Intensitaet_Rating', 'Gewicht', 'Notizen'].map(csvCell).join(';'), ...rows.map(s => [s.date || '', s.sport || '', s.label || '', Number(s.duration || 0), Number(s.rating || s.intensity || 0), s.load || '', s.notes || ''].map(csvCell).join(';'))];
+        downloadTextFile(`sport-sessions-${sportRange}-${sportDiscipline}-${todayISO()}.csv`, lines.join('\n'), 'text/csv;charset=utf-8'); toast('CSV-Export gestartet');
+      });
+      byId('sportRecentList')?.addEventListener('click', e => {
+        const btn = e.target.closest?.('[data-dup-sport]'); if (!btn) return;
+        const [sport, id] = btn.dataset.dupSport.split(':');
+        if (sport === 'Kite') { const orig = state.kiteSessions.find(x => x.id === id); if (orig) { state.kiteSessions.unshift({ ...orig, id: `k_${Date.now()}`, date: todayISO() }); saveState(); renderSport(); renderHeader(); toast('Kite dupliziert'); } }
+        else if (sport === 'Padel') { const orig = state.padelSessions.find(x => x.id === id); if (orig) { state.padelSessions.unshift({ ...orig, id: `p_${Date.now()}`, date: todayISO() }); saveState(); renderSport(); renderHeader(); toast('Padel dupliziert'); } }
+        else { const orig = state.workouts.find(x => x.id === id); if (orig) { state.workouts.unshift({ ...orig, id: `w_${Date.now()}`, date: todayISO() }); saveState(); renderSport(); renderHeader(); toast('Training dupliziert'); } }
+      });
+
+      byId('workoutFilterChips')?.addEventListener('click', e => { const b = e.target.closest?.('[data-filter-workout]'); if (b) { workoutFilter = b.dataset.filterWorkout; renderWorkouts(); } });
+      byId('workoutForm')?.addEventListener('click', e => {
+        const tb = e.target.closest?.('[data-wtype]'); if (tb) { workoutType = tb.dataset.wtype; selectedWorkoutSubcat = ''; renderWorkouts(); return; }
+        const scBtn = e.target.closest?.('[data-wsubcat]'); if (scBtn) { const val = scBtn.dataset.wsubcat; selectedWorkoutSubcat = selectedWorkoutSubcat === val ? '' : val; renderWorkouts(); return; }
+        const mvSc = e.target.closest?.('[data-move-wsubcat]'); if (mvSc) { const [i, d] = mvSc.dataset.moveWsubcat.split(':').map(Number); const list = normalizeTags(state.workoutSubcategories[workoutType], DEFAULT_WORKOUT_SUBCATEGORIES[workoutType]); moveItem(list, i, d); state.workoutSubcategories[workoutType] = list; saveState(); renderWorkouts(); return; }
+        const delSc = e.target.closest?.('[data-del-wsubcat]'); if (delSc) { const idx = Number(delSc.dataset.delWsubcat); const list = normalizeTags(state.workoutSubcategories[workoutType], DEFAULT_WORKOUT_SUBCATEGORIES[workoutType]); const removed = list[idx]; const next = list.filter((_, i) => i !== idx); state.workoutSubcategories[workoutType] = next.length ? next : [...DEFAULT_WORKOUT_SUBCATEGORIES[workoutType]]; if (selectedWorkoutSubcat === removed) selectedWorkoutSubcat = ''; saveState(); renderWorkouts(); return; }
+        const ib = e.target.closest?.('[data-wint]'); if (ib) { workoutIntensity = Number(ib.dataset.wint); renderWorkouts(); }
+      });
+      byId('workoutSubcatEditToggle')?.addEventListener('click', () => { workoutSubcatEditMode = !workoutSubcatEditMode; renderWorkouts(); });
+      byId('workoutSubcatResetBtn')?.addEventListener('click', () => { state.workoutSubcategories[workoutType] = [...DEFAULT_WORKOUT_SUBCATEGORIES[workoutType]]; saveState(); renderWorkouts(); toast('Unterkategorien zurückgesetzt'); });
+      byId('addWorkoutSubcatBtn')?.addEventListener('click', () => { const inp = byId('newWorkoutSubcatInput'), val = inp?.value.trim(); if (!val) return; const list = normalizeTags(state.workoutSubcategories[workoutType], DEFAULT_WORKOUT_SUBCATEGORIES[workoutType]); if (!list.includes(val)) list.push(val); state.workoutSubcategories[workoutType] = list; selectedWorkoutSubcat = val; inp.value = ''; saveState(); renderWorkouts(); });
+      byId('workoutSubcatEditorList')?.addEventListener('input', e => { const el = e.target.closest?.('[data-edit-wsubcat-index]'); if (!el) return; const idx = Number(el.dataset.editWsubcatIndex), list = normalizeTags(state.workoutSubcategories[workoutType], DEFAULT_WORKOUT_SUBCATEGORIES[workoutType]), old = list[idx], val = el.value.trim(); if (!val) return; list[idx] = val; state.workoutSubcategories[workoutType] = list; if (selectedWorkoutSubcat === old) selectedWorkoutSubcat = val; saveState(); });
+      byId('saveWorkoutPlanBtn')?.addEventListener('click', () => { state.workoutPlans.unshift({ id: `plan_${Date.now()}`, type: workoutType, subcategory: selectedWorkoutSubcat, title: selectedWorkoutSubcat || workoutType, duration: clamp(byId('workoutDurationInput')?.value, 5, 480, 45), intensity: workoutIntensity, load: (byId('workoutLoadInput')?.value || '').trim() }); saveState(); renderWorkouts(); toast('Trainingsplan gespeichert'); });
+      byId('workoutPlanList')?.addEventListener('click', e => {
+        const applyBtn = e.target.closest?.('[data-apply-plan]'); if (applyBtn) { const pl = state.workoutPlans.find(x => x.id === applyBtn.dataset.applyPlan); if (pl) { workoutType = ['Kraft', 'Cardio', 'Stretch'].includes(pl.type) ? pl.type : 'Kraft'; selectedWorkoutSubcat = pl.subcategory || ''; workoutIntensity = clamp(pl.intensity, 1, 5, 3); byId('workoutDurationInput').value = String(clamp(pl.duration, 5, 480, 45)); byId('workoutLoadInput').value = pl.load || ''; saveState(); renderWorkouts(); toast('Plan geladen'); } return; }
+        const delBtn = e.target.closest?.('[data-del-plan]'); if (delBtn) { state.workoutPlans = state.workoutPlans.filter(x => x.id !== delBtn.dataset.delPlan); saveState(); renderWorkouts(); }
+      });
+      byId('workoutForm')?.addEventListener('submit', e => { e.preventDefault(); state.workouts.unshift({ id: `w_${Date.now()}`, type: workoutType, subcategory: selectedWorkoutSubcat, title: selectedWorkoutSubcat || workoutType, date: byId('workoutDateInput')?.value || todayISO(), duration: clamp(byId('workoutDurationInput')?.value, 5, 480, 45), intensity: workoutIntensity, load: (byId('workoutLoadInput')?.value || '').trim() }); byId('workoutLoadInput').value = ''; saveState(); renderWorkouts(); renderHeader(); toast('Training gespeichert'); });
+      byId('workoutList')?.addEventListener('click', e => {
+        const dup = e.target.closest?.('[data-dup-workout]'); if (dup) { const orig = state.workouts.find(x => x.id === dup.dataset.dupWorkout); if (orig) { state.workouts.unshift({ ...orig, id: `w_${Date.now()}`, date: todayISO() }); saveState(); renderWorkouts(); renderHeader(); toast('Dupliziert'); } return; }
+        const del = e.target.closest?.('[data-del-workout]'); if (del) { state.workouts = state.workouts.filter(x => x.id !== del.dataset.delWorkout); saveState(); renderWorkouts(); renderHeader(); }
+      });
+
+      function bindTagGroup(prefix, stateKey, editFlagSetter, selectedRef, isSingle, toggleBtnId, restoreBtnId, addBtnId, newInputId, editorListId, defaults) {
+        byId(toggleBtnId)?.addEventListener('click', () => { editFlagSetter(); renderKite(); });
+        byId(restoreBtnId)?.addEventListener('click', () => { state[stateKey] = [...defaults]; saveState(); renderKite(); toast('Standard wiederhergestellt'); });
+        byId(addBtnId)?.addEventListener('click', () => { const inp = byId(newInputId), val = inp?.value.trim(); if (!val) return; const list = normalizeTags(state[stateKey], defaults); if (!list.includes(val)) list.push(val); state[stateKey] = list; if (isSingle) selectedKiteSpotTag = val; else selectedRef.add(val); inp.value = ''; saveState(); renderKite(); });
+        byId(editorListId)?.addEventListener('input', e => { const el = e.target.closest?.(`[data-edit-${prefix}-index]`); if (!el) return; const idx = Number(el.getAttribute(`data-edit-${prefix}-index`)), val = el.value.trim(); if (!val) return; const list = normalizeTags(state[stateKey], defaults), old = list[idx]; list[idx] = val; state[stateKey] = list; if (isSingle && selectedKiteSpotTag === old) selectedKiteSpotTag = val; else if (!isSingle && selectedRef.has(old)) { selectedRef.delete(old); selectedRef.add(val); } saveState(); });
+      }
+      bindTagGroup('kspot', 'kiteSpotTags', () => { kiteSpotEditMode = !kiteSpotEditMode; }, null, true, 'kiteSpotManageToggleBtn', 'kiteSpotRestoreDefaultsBtn', 'kiteSpotAddBtn', 'newKiteSpotInput', 'kiteSpotEditorList', DEFAULT_KITE_SPOT_TAGS);
+      bindTagGroup('kwind', 'kiteWindTags', () => { kiteWindEditMode = !kiteWindEditMode; }, selectedKiteWindTags, false, 'kiteWindManageToggleBtn', 'kiteWindRestoreDefaultsBtn', 'kiteWindAddBtn', 'newKiteWindInput', 'kiteWindEditorList', DEFAULT_KITE_WIND_TAGS);
+      bindTagGroup('ktag', 'kiteTags', () => { kiteTagsEditMode = !kiteTagsEditMode; }, selectedKiteTags, false, 'kiteTagsManageToggleBtn', 'kiteTagsRestoreDefaultsBtn', 'kiteTagAddBtn', 'newKiteTagInput', 'kiteTagsEditorList', DEFAULT_KITE_TAGS);
+      bindTagGroup('kweather', 'kiteWeatherTags', () => { kiteWeatherEditMode = !kiteWeatherEditMode; }, selectedKiteWeatherTags, false, 'kiteWeatherManageToggleBtn', 'kiteWeatherRestoreDefaultsBtn', 'kiteWeatherAddBtn', 'newKiteWeatherInput', 'kiteWeatherEditorList', DEFAULT_KITE_WEATHER_TAGS);
+      bindTagGroup('kgear', 'kiteGearTags', () => { kiteGearEditMode = !kiteGearEditMode; }, selectedKiteGearTags, false, 'kiteGearManageToggleBtn', 'kiteGearRestoreDefaultsBtn', 'kiteGearAddBtn', 'newKiteGearInput', 'kiteGearEditorList', DEFAULT_KITE_GEAR_TAGS);
+
+      byId('kiteStatRangeChips')?.addEventListener('click', e => { const b = e.target.closest?.('[data-kite-range]'); if (b) { kiteStatRange = b.dataset.kiteRange; renderKiteStats(state.kiteSessions || []); } });
+      byId('kiteFilterChips')?.addEventListener('click', e => { const b = e.target.closest?.('[data-filter-kite]'); if (b) { kiteFilter = b.dataset.filterKite; renderKite(); } });
+      byId('kiteForm')?.addEventListener('click', e => {
+        const dur = e.target.closest?.('[data-kite-dur]'); if (dur) { byId('kiteDurationInput').value = dur.dataset.kiteDur; renderKite(); return; }
+        const sp = e.target.closest?.('[data-kite-spot]'); if (sp) { selectedKiteSpotTag = selectedKiteSpotTag === sp.dataset.kiteSpot ? '' : sp.dataset.kiteSpot; renderKite(); return; }
+        const wi = e.target.closest?.('[data-kite-wind]'); if (wi) { const t = wi.dataset.kiteWind; selectedKiteWindTags.has(t) ? selectedKiteWindTags.delete(t) : selectedKiteWindTags.add(t); renderKite(); return; }
+        const tg = e.target.closest?.('[data-kite-tag]'); if (tg) { const t = tg.dataset.kiteTag; selectedKiteTags.has(t) ? selectedKiteTags.delete(t) : selectedKiteTags.add(t); renderKite(); return; }
+        const we = e.target.closest?.('[data-kite-weather]'); if (we) { const t = we.dataset.kiteWeather; selectedKiteWeatherTags.has(t) ? selectedKiteWeatherTags.delete(t) : selectedKiteWeatherTags.add(t); renderKite(); return; }
+        const ge = e.target.closest?.('[data-kite-gear]'); if (ge) { const t = ge.dataset.kiteGear; selectedKiteGearTags.has(t) ? selectedKiteGearTags.delete(t) : selectedKiteGearTags.add(t); renderKite(); return; }
+        const ib = e.target.closest?.('[data-kite-intensity]'); if (ib) { kiteIntensity = Number(ib.dataset.kiteIntensity); renderKite(); return; }
+        const rb = e.target.closest?.('[data-kite-rating]'); if (rb) { kiteRating = Number(rb.dataset.kiteRating); renderKite(); return; }
+        for (const [prefix, key, sel, single, defaults] of [['kspot', 'kiteSpotTags', null, true, DEFAULT_KITE_SPOT_TAGS], ['kwind', 'kiteWindTags', selectedKiteWindTags, false, DEFAULT_KITE_WIND_TAGS], ['ktag', 'kiteTags', selectedKiteTags, false, DEFAULT_KITE_TAGS], ['kweather', 'kiteWeatherTags', selectedKiteWeatherTags, false, DEFAULT_KITE_WEATHER_TAGS], ['kgear', 'kiteGearTags', selectedKiteGearTags, false, DEFAULT_KITE_GEAR_TAGS]]) {
+          const mv = e.target.closest?.(`[data-move-${prefix}]`); if (mv) { const [i, d] = mv.getAttribute(`data-move-${prefix}`).split(':').map(Number); moveItem(state[key], i, d); saveState(); renderKite(); return; }
+          const dl = e.target.closest?.(`[data-del-${prefix}]`); if (dl) { const idx = Number(dl.getAttribute(`data-del-${prefix}`)); const removed = state[key][idx]; const next = state[key].filter((_, i) => i !== idx); state[key] = next.length ? next : [...defaults]; if (single && selectedKiteSpotTag === removed) selectedKiteSpotTag = ''; else if (!single && sel) sel.delete(removed); saveState(); renderKite(); return; }
+        }
+      });
+      byId('kiteDurationInput')?.addEventListener('input', renderKite);
+      byId('kiteForm')?.addEventListener('submit', e => {
+        e.preventDefault();
+        state.kiteSessions.unshift({ id: `k_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, date: byId('kiteDateInput')?.value || todayISO(), duration: clamp(byId('kiteDurationInput')?.value, 5, 720, 90), intensity: clamp(kiteIntensity, 1, 5, 3), rating: clamp(kiteRating, 1, 5, 4), spot: selectedKiteSpotTag || 'Spot', spotTags: selectedKiteSpotTag ? [selectedKiteSpotTag] : [], windTags: Array.from(selectedKiteWindTags), tags: Array.from(selectedKiteTags), weatherTags: Array.from(selectedKiteWeatherTags), gearTags: Array.from(selectedKiteGearTags), notes: (byId('kiteNotesInput')?.value || '').trim() });
+        selectedKiteSpotTag = ''; selectedKiteWindTags.clear(); selectedKiteTags.clear(); selectedKiteWeatherTags.clear(); selectedKiteGearTags.clear(); kiteIntensity = 3; kiteRating = 4; byId('kiteNotesInput').value = ''; byId('kiteDurationInput').value = '90';
+        saveState(); renderKite(); renderHeader(); byId('kiteSaveStatus').textContent = 'Gespeichert ✓'; toast('Kite-Session gespeichert');
+      });
+      byId('kiteList')?.addEventListener('click', e => {
+        const dup = e.target.closest?.('[data-dup-kite]'); if (dup) { const orig = state.kiteSessions.find(x => x.id === dup.dataset.dupKite); if (orig) { state.kiteSessions.unshift({ ...orig, id: `k_${Date.now()}`, date: todayISO(), spotTags: [...(orig.spotTags || [])], windTags: [...(orig.windTags || [])], tags: [...(orig.tags || [])], weatherTags: [...(orig.weatherTags || [])], gearTags: [...(orig.gearTags || [])] }); saveState(); renderKite(); renderHeader(); toast('Dupliziert'); } return; }
+        const del = e.target.closest?.('[data-del-kite]'); if (del) { state.kiteSessions = state.kiteSessions.filter(x => x.id !== del.dataset.delKite); saveState(); renderKite(); renderHeader(); }
+      });
+
+      byId('padelStatRangeChips')?.addEventListener('click', e => { const b = e.target.closest?.('[data-padel-range]'); if (b) { padelStatRange = b.dataset.padelRange; renderPadelStats(state.padelSessions || []); } });
+      byId('padelFilterChips')?.addEventListener('click', e => { const b = e.target.closest?.('[data-filter-padel]'); if (b) { padelFilter = b.dataset.filterPadel; renderPadel(); } });
+      byId('padelCourtManageToggleBtn')?.addEventListener('click', () => { padelCourtEditMode = !padelCourtEditMode; renderPadel(); });
+      byId('padelCourtRestoreDefaultsBtn')?.addEventListener('click', () => { state.padelCourtTags = [...DEFAULT_PADEL_COURT_TAGS]; saveState(); renderPadel(); toast('Court-Tags reset'); });
+      byId('padelCourtSaveBtn')?.addEventListener('click', () => { const inputs = Array.from(byId('padelCourtEditorList')?.querySelectorAll('[data-edit-pcourt-index]') || []); const updated = []; inputs.forEach(inp => { const val = inp.value.trim(); if (val && !updated.includes(val)) updated.push(val); }); state.padelCourtTags = updated.length ? updated : [...DEFAULT_PADEL_COURT_TAGS]; const nextSel = new Set(); selectedPadelCourtTags.forEach(t => { if (state.padelCourtTags.includes(t)) nextSel.add(t); }); selectedPadelCourtTags = nextSel; saveState(); renderPadel(); byId('padelCourtSaveStatus').textContent = 'Gespeichert ✓'; toast('Court-Tags gespeichert'); });
+      byId('padelCourtTagAddBtn')?.addEventListener('click', () => { const inp = byId('newPadelCourtTagInput'), val = inp?.value.trim(); if (!val) return; const list = normalizeTags(state.padelCourtTags, DEFAULT_PADEL_COURT_TAGS); if (!list.includes(val)) list.push(val); state.padelCourtTags = list; selectedPadelCourtTags.add(val); inp.value = ''; saveState(); renderPadel(); });
+      byId('padelCourtEditorList')?.addEventListener('input', e => { const el = e.target.closest?.('[data-edit-pcourt-index]'); if (!el) return; const idx = Number(el.getAttribute('data-edit-pcourt-index')), val = el.value.trim(); if (!val) return; const list = normalizeTags(state.padelCourtTags, DEFAULT_PADEL_COURT_TAGS), old = list[idx]; list[idx] = val; state.padelCourtTags = list; if (selectedPadelCourtTags.has(old)) { selectedPadelCourtTags.delete(old); selectedPadelCourtTags.add(val); } saveState(); });
+      byId('padelForm')?.addEventListener('click', e => {
+        const ct = e.target.closest?.('[data-padel-court]'); if (ct) { const t = ct.dataset.padelCourt; selectedPadelCourtTags.has(t) ? selectedPadelCourtTags.delete(t) : selectedPadelCourtTags.add(t); renderPadel(); return; }
+        const mv = e.target.closest?.('[data-move-pcourt]'); if (mv) { const [i, d] = mv.dataset.movePcourt.split(':').map(Number); moveItem(state.padelCourtTags, i, d); saveState(); renderPadel(); return; }
+        const dl = e.target.closest?.('[data-del-pcourt]'); if (dl) { const idx = Number(dl.dataset.delPcourt), removed = state.padelCourtTags[idx], next = state.padelCourtTags.filter((_, i) => i !== idx); state.padelCourtTags = next.length ? next : [...DEFAULT_PADEL_COURT_TAGS]; selectedPadelCourtTags.delete(removed); saveState(); renderPadel(); return; }
+        const rb = e.target.closest?.('[data-padel-rating]'); if (rb) { padelRating = Number(rb.dataset.padelRating); renderPadel(); }
+      });
+      byId('padelForm')?.addEventListener('submit', e => { e.preventDefault(); const courtTags = Array.from(selectedPadelCourtTags); state.padelSessions.unshift({ id: `p_${Date.now()}`, court: courtTags.length ? courtTags.join(' · ') : 'Padel', courtTags, date: byId('padelDateInput')?.value || todayISO(), duration: clamp(byId('padelDurationInput')?.value, 10, 360, 90), rating: padelRating, notes: (byId('padelNotesInput')?.value || '').trim() }); selectedPadelCourtTags.clear(); byId('padelNotesInput').value = ''; byId('padelDurationInput').value = '90'; saveState(); renderPadel(); renderHeader(); byId('padelSaveStatus').textContent = 'Gespeichert ✓'; toast('Padel-Session gespeichert'); });
+      byId('padelList')?.addEventListener('click', e => {
+        const dup = e.target.closest?.('[data-dup-padel]'); if (dup) { const orig = state.padelSessions.find(x => x.id === dup.dataset.dupPadel); if (orig) { state.padelSessions.unshift({ ...orig, id: `p_${Date.now()}`, date: todayISO(), courtTags: [...(orig.courtTags || [])] }); saveState(); renderPadel(); renderHeader(); toast('Dupliziert'); } return; }
+        const del = e.target.closest?.('[data-del-padel]'); if (del) { state.padelSessions = state.padelSessions.filter(x => x.id !== del.dataset.delPadel); saveState(); renderPadel(); renderHeader(); }
+      });
+
+      document.querySelectorAll('.timer-preset-btn').forEach(btn => btn.addEventListener('click', () => { clearInterval(timerInterval); timerInterval = null; state.focus.running = false; state.focus.presetMinutes = Number(btn.dataset.timerPreset); state.focus.secondsLeft = state.focus.presetMinutes * 60; saveState(); renderFocus(); }));
+      byId('timerStartBtn')?.addEventListener('click', () => { if (timerInterval) return; ensureTodayState(true); state.focus.running = true; timerInterval = setInterval(() => { if (state.focus.secondsLeft > 0) { state.focus.secondsLeft--; renderFocus(); } else { clearInterval(timerInterval); timerInterval = null; state.focus.running = false; state.focus.sessionsToday = (state.focus.sessionsToday || 0) + 1; state.focus.secondsLeft = (state.focus.presetMinutes || 25) * 60; saveState(); renderFocus(); toast('Fokus-Session abgeschlossen!'); } }, 1000); });
+      byId('timerPauseBtn')?.addEventListener('click', () => { clearInterval(timerInterval); timerInterval = null; state.focus.running = false; saveState(); });
+      byId('timerResetBtn')?.addEventListener('click', () => { clearInterval(timerInterval); timerInterval = null; state.focus.running = false; state.focus.secondsLeft = (state.focus.presetMinutes || 25) * 60; saveState(); renderFocus(); });
+      byId('addMilestoneBtn')?.addEventListener('click', () => { const title = byId('newMilestoneInput')?.value.trim(); if (!title) return; state.milestones.unshift({ id: `m_${Date.now()}`, title, done: false }); byId('newMilestoneInput').value = ''; saveState(); renderFocus(); });
+      byId('milestoneList')?.addEventListener('click', e => { const b = e.target.closest?.('[data-toggle-ms]'); if (!b) return; const ms = state.milestones.find(x => x.id === b.dataset.toggleMs); if (ms) { ms.done = !ms.done; saveState(); renderFocus(); } });
+      byId('copyWeeklySummaryBtn')?.addEventListener('click', () => copyPlainText(buildWeeklySummaryText(), 'Wochen-Rückblick kopiert'));
+
+      byId('openResetBtn')?.addEventListener('click', () => byId('resetConfirmBar')?.classList.toggle('hidden'));
+      byId('cancelResetBtn')?.addEventListener('click', () => byId('resetConfirmBar')?.classList.add('hidden'));
+      byId('confirmResetBtn')?.addEventListener('click', () => { try { localStorage.removeItem(STORAGE_KEY); } catch (_) {} state = defaultState(); sleepDraftStatus = ''; sleepDraftRating = 4; saveState(); byId('resetConfirmBar')?.classList.add('hidden'); switchTab('heute'); toast('Zurückgesetzt'); });
+
+      function inspectImportText(text) {
+        const diffBox = byId('importDiffBox'), applyBtn = byId('applyImportBtn'); pendingImport = null; if (applyBtn) applyBtn.disabled = true; if (!diffBox) return;
+        if (!text.trim()) { diffBox.classList.add('hidden'); return; }
+        try {
+          const parsed = JSON.parse(text), candidate = hydrateState(parsed); pendingImport = candidate;
+          diffBox.innerHTML = `<div style="font-weight:800;color:#6ee7b7;">Vorschau (schemaVersion: ${parsed.schemaVersion || 1} → 2):</div><div class="tabular">• Trainings: ${(state.workouts || []).length} → ${candidate.workouts.length}</div><div class="tabular">• Kite: ${(state.kiteSessions || []).length} → ${candidate.kiteSessions.length}</div><div class="tabular">• Padel: ${(state.padelSessions || []).length} → ${candidate.padelSessions.length}</div><div class="tabular">• Tagesverlauf: ${Object.keys(candidate.dailyHistory || {}).length} Tage</div>`;
+          diffBox.classList.remove('hidden'); if (applyBtn) applyBtn.disabled = false;
+        } catch (err) { diffBox.innerHTML = `<div style="color:#fda4af;font-weight:800;">Ungültiges JSON: ${esc(err.message)}</div>`; diffBox.classList.remove('hidden'); }
+      }
+      byId('openBackupBtn')?.addEventListener('click', () => { renderBackupReminder(); byId('backupTextarea').value = JSON.stringify(state, null, 2); inspectImportText(byId('backupTextarea').value); byId('backupModal')?.classList.remove('hidden'); });
+      byId('closeBackupBtn')?.addEventListener('click', () => byId('backupModal')?.classList.add('hidden'));
+      byId('backupModal')?.addEventListener('click', e => { if (e.target === byId('backupModal')) byId('backupModal')?.classList.add('hidden'); });
+      byId('backupTextarea')?.addEventListener('input', e => inspectImportText(e.target.value));
+      byId('exportJsonBtn')?.addEventListener('click', () => { syncTodayToHistory(); state.lastExportAt = new Date().toISOString(); saveState(); renderBackupReminder(); const json = JSON.stringify(state, null, 2); byId('backupTextarea').value = json; downloadTextFile(`life-dashboard-v2.4-backup-${todayISO()}.json`, json, 'application/json'); toast('Backup exportiert'); });
+      byId('copyJsonBtn')?.addEventListener('click', () => { syncTodayToHistory(); state.lastExportAt = new Date().toISOString(); saveState(); renderBackupReminder(); const json = JSON.stringify(state, null, 2); byId('backupTextarea').value = json; copyPlainText(json, 'JSON kopiert'); });
+      byId('importFileInput')?.addEventListener('change', e => { const file = e.target.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { const text = String(reader.result || ''); byId('backupTextarea').value = text; inspectImportText(text); }; reader.readAsText(file); });
+      byId('applyImportBtn')?.addEventListener('click', () => { if (!pendingImport) return; state = pendingImport; sleepDraftStatus = state.sleep?.status || ''; sleepDraftRating = clamp(state.sleep?.rating, 1, 5, 4); if (byId('sleepHoursInput')) byId('sleepHoursInput').value = state.sleep?.hours !== '' ? String(state.sleep.hours) : ''; if (byId('sleepNoteInput')) byId('sleepNoteInput').value = state.sleep?.note || ''; saveState(); byId('backupModal')?.classList.add('hidden'); switchTab(state.activeTab || 'heute'); toast('Backup importiert'); });
+
+      if (byId('workoutDateInput')) byId('workoutDateInput').value = todayISO();
+      if (byId('kiteDateInput')) byId('kiteDateInput').value = todayISO();
+      if (byId('padelDateInput')) byId('padelDateInput').value = todayISO();
+      if (byId('sleepHoursInput') && state.sleep?.hours !== '') byId('sleepHoursInput').value = String(state.sleep.hours);
+      if (byId('sleepNoteInput') && state.sleep?.note) byId('sleepNoteInput').value = state.sleep.note;
+      ensureTodayState(true);
+      syncTodayToHistory();
+      switchTab(state.activeTab || 'heute');
+
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) ensureTodayState(); });
+      window.addEventListener('focus', () => ensureTodayState());
+      setInterval(() => ensureTodayState(), 30000);
+    })();
+  </script>
+</body>
+</html>
